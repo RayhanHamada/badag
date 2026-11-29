@@ -24,12 +24,9 @@
         "lefthook": "^2.2.2",
         "oxfmt": "^0.80.0",
         "oxlint": "^1.95.0",
-        "tsrs": "^7.1.0-beta.tsrs5",
+        "tsrs": "^7.1.0-beta.tsrs6",
         "turbo": "^2.11.13",
         "ultracite": "^8.3.1"
     },
-    "packageManager": "bun@1.4.4",
-    "dependencies": {
-        "@rivet-dev/workflows": "^1.1.1"
-    }
+    "packageManager": "bun@1.4.4"
 }
