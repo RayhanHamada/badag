@@ -53,9 +53,9 @@
         "@types/react-dom": "^19.2.0",
         "@vitejs/plugin-react": "^6.3.0",
         "playwright": "^1.65.0",
-        "tsrs": "^7.1.0-beta.tsrs5",
-        "vite": "^8.3.8",
-        "vitest": "^5.1.1"
+        "tsrs": "^7.1.0-beta.tsrs6",
+        "vite": "^8.4.0",
+        "vitest": "^5.1.2"
     },
     "pnpm": {
         "onlyBuiltDependencies": [
