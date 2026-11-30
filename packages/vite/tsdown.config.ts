@@ -1,8 +1,9 @@
 import { cp, rm } from "node:fs/promises";
 
 import { defineConfig } from "tsdown";
+import type { UserConfig } from "tsdown";
 
-export default defineConfig({
+const config: UserConfig = defineConfig({
     entry: ["src/index.ts"],
     format: ["esm"],
     dts: true,
@@ -17,3 +18,5 @@ export default defineConfig({
         },
     },
 });
+
+export default config;

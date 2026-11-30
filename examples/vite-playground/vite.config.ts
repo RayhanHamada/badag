@@ -1,6 +1,9 @@
 import { badag } from "@badag/vite";
 import { defineConfig } from "vite";
+import type { UserConfig } from "vite";
 
-export default defineConfig({
+const config: UserConfig = defineConfig({
     plugins: [badag()],
 });
+
+export default config;

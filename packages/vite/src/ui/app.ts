@@ -58,7 +58,7 @@ const clientResponse = async (c: Context, uiDir: string) => {
  * Mounted under {@link DEFAULT_UI_ROUTE}. Assets are cached immutably; the SPA
  * entry is always revalidated.
  */
-export const createUiApp = (uiDir: string) => {
+export const createUiApp = (uiDir: string): Hono => {
     const app = new Hono();
 
     app.use(
