@@ -5,9 +5,26 @@ import { createUiMiddleware } from "./serve";
 
 const mountUi = (server: PreviewServer | ViteDevServer, uiDir: string) => {
     server.middlewares.use(createUiMiddleware(uiDir));
-    server.config.logger.info(`[badag] UI mounted at ${DEFAULT_UI_ROUTE}`, {
-        timestamp: true,
-    });
+
+    const logMounted = () => {
+        const baseUrl =
+            server.resolvedUrls?.local[0] ?? server.resolvedUrls?.network[0];
+
+        const uiUrl = baseUrl
+            ? new URL(DEFAULT_UI_ROUTE, baseUrl).href
+            : DEFAULT_UI_ROUTE;
+
+        server.config.logger.info(`[badag] UI mounted at ${uiUrl}`, {
+            timestamp: true,
+        });
+    };
+
+    if (server.httpServer) {
+        server.httpServer.once("listening", logMounted);
+    } else {
+        // Middleware mode has no URL to resolve.
+        logMounted();
+    }
 };
 
 /**

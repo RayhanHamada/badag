@@ -15,15 +15,17 @@ Run `vite dev`, open <http://localhost:5173/__badag>, and the dashboard loads as
 
 ## How it works
 
-The dashboard is built ahead of time and copied into this package at `dist/ui`. The plugin's middleware serves that directory for both `configureServer` and `configurePreviewServer`:
+The dashboard is built ahead of time and copied into this package at `dist/ui`. The plugin's [Hono](https://hono.dev/) app serves that directory for both `configureServer` and `configurePreviewServer`:
 
 - `/__badag` and `/__badag/` serve the dashboard entry.
 - Files under `/__badag/assets/` are served with immutable cache headers.
 - Any other path under `/__badag/` serves `index.html`.
 
+The Hono app handles routing and responses; `@hono/node-server` adapts it to Vite's Connect middleware. Requests outside the UI route pass through untouched.
+
 The middleware is installed before Vite's HTML fallback, so it takes precedence over the host app's routes.
 
-The UI domain lives in `src/ui/`: `route.ts` owns the mount path, `serve.ts` owns static-file serving, and `plugin.ts` adapts it to Vite's dev and preview servers. `src/index.ts` only composes the plugin.
+The UI domain lives in `src/ui/`: `route.ts` owns the mount path, `app.ts` defines the Hono routes, `serve.ts` adapts Hono to Vite middleware, and `plugin.ts` wires it into the dev and preview servers. `src/index.ts` only composes the plugin.
 
 ## Playground
 
