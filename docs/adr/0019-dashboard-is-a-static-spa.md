@@ -2,7 +2,7 @@
 
 **Status**: accepted
 
-The dashboard is built ahead of time as a static single-page app and copied into `@badag/vite`, which serves it at a configurable prefix (`/__badag` by default) in dev and preview. The plugin starts no dashboard server and proxies no remote deployment.
+The dashboard is built ahead of time as a static single-page app and copied into `@badag/vite`, which serves it at a configurable prefix (`/` by default) in dev and preview. The plugin starts no dashboard server and proxies no remote deployment.
 
 ## Context
 

@@ -1,2 +1,2 @@
-/** Path where the prebuilt dashboard is mounted. */
-export const DEFAULT_UI_ROUTE = "/__badag";
+/** Default mount prefix for the dashboard and API. */
+export const DEFAULT_PREFIX = "/";

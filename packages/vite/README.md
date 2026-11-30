@@ -1,6 +1,6 @@
 # @badag/vite
 
-The Vite plugin for Badag. It mounts the prebuilt [`@badag/dashboard`](../dashboard) at `/__badag` by default and the engine API at `/__badag/api` in the dev and preview servers.
+The Vite plugin for Badag. It mounts the prebuilt [`@badag/dashboard`](../dashboard) at `/` by default and the engine API at `/api` in the dev and preview servers.
 
 ```ts
 import { badag } from "@badag/vite";
@@ -17,13 +17,13 @@ Set `prefix` to mount the dashboard somewhere else:
 badag({ prefix: "/badag" });
 ```
 
-The engine API follows the same prefix, at `${prefix}/api`:
+The engine API follows the same prefix, at `${prefix}/api`. With the defaults:
 
-- `POST /__badag/api/echo` — example endpoint.
-- `GET /__badag/api/docs` — Scalar API reference.
-- `GET /__badag/api/openapi.json` — OpenAPI document.
+- `POST /api/echo` — example endpoint.
+- `GET /api/docs` — Scalar API reference.
+- `GET /api/openapi.json` — OpenAPI document.
 
-Run `vite dev`, open <http://localhost:5173/__badag>, and the dashboard loads as a static SPA. With a custom prefix, open that prefix instead. The dashboard uses browser history: `/__badag/activity` is a dashboard page by default, and any unmatched path under the prefix falls back to the dashboard's `index.html`.
+Run `vite dev`, open <http://localhost:5173/>, and the dashboard loads as a static SPA. With a custom prefix, open that prefix instead. The dashboard uses browser history: `/activity` is a dashboard page by default, and any unmatched path under the prefix falls back to the dashboard's `index.html`.
 
 ## How it works
 
@@ -45,7 +45,7 @@ The dashboard-serving code lives in `src/ui/`: `route.ts` owns the UI route, `ap
 
 ## Playground
 
-[`examples/vite-playground`](../../examples/vite-playground) is a runnable Vite app that registers the plugin, serves a page, and mounts this dashboard at `/__badag`. See its [README](../../examples/vite-playground/README.md).
+[`examples/vite-playground`](../../examples/vite-playground) is a runnable Vite app that registers the plugin with an explicit `/__badag` prefix, serves a playground page at `/`, and mounts this dashboard under that prefix. See its [README](../../examples/vite-playground/README.md).
 
 ## Install
 

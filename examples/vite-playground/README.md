@@ -1,6 +1,6 @@
 # @badag/vite-playground
 
-Runnable Vite app that loads [`@badag/vite`](../../packages/vite) from the workspace. Vite serves the playground page at `/` and the plugin middleware serves the dashboard at `/__badag` plus the engine API at `/__badag/api`.
+Runnable Vite app that loads [`@badag/vite`](../../packages/vite) from the workspace with a custom `/__badag` prefix. Vite serves the playground page at `/`, and the plugin middleware serves the dashboard at `/__badag` plus the engine API at `/__badag/api`.
 
 ## Run
 
@@ -25,7 +25,7 @@ Use `bunx vite dev --port 5174` to change the port.
 
 ## Files
 
-- `vite.config.ts` — registers `badag()` from the workspace package.
+- `vite.config.ts` — registers `badag({ prefix: "/__badag" })` from the workspace package.
 - `src/main.ts` — client entry rendered in `index.html`.
 
 ## Build
