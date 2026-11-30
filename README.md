@@ -137,6 +137,7 @@ The internal graph stack already models the next stages: a frozen `GraphSpec`, i
 | Package                  | Role                                            |
 | ------------------------ | ----------------------------------------------- |
 | `@badag/sdk`             | published authoring API                         |
+| `@badag/engine`          | execution engine                                |
 | `@badag/core`            | internal graph model, spec, builder, and checks |
 | `@badag/dialect-airflow` | internal Airflow presets and notation           |
 | `@badag/db-schema`       | internal persistence schema                     |

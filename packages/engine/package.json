@@ -1,0 +1,40 @@
+{
+    "name": "@badag/engine",
+    "version": "0.0.0",
+    "description": "Badag execution engine",
+    "homepage": "https://github.com/RayhanHamada/badag#readme",
+    "bugs": {
+        "url": "https://github.com/RayhanHamada/badag/issues"
+    },
+    "license": "MIT",
+    "author": "Rayhan Hamada <rayhanhamada1999@gmail.com>",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/RayhanHamada/badag.git"
+    },
+    "files": [
+        "dist"
+    ],
+    "type": "module",
+    "exports": {
+        ".": "./dist/index.mjs",
+        "./package.json": "./package.json"
+    },
+    "scripts": {
+        "build": "tsdown",
+        "dev": "tsdown --watch",
+        "typecheck": "tsrs --noEmit --fast",
+        "prepublishOnly": "bun run build"
+    },
+    "dependencies": {
+        "@orpc/contract": "2.0.0-beta.53",
+        "@orpc/openapi": "2.0.0-beta.53",
+        "@orpc/server": "2.0.0-beta.53",
+        "@orpc/valibot": "2.0.0-beta.53",
+        "valibot": "^1.5.0"
+    },
+    "devDependencies": {
+        "tsdown": "^0.23.7",
+        "tsrs": "^7.1.0-beta.tsrs6"
+    }
+}
