@@ -1,24 +1,41 @@
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import { redact as viteRedact } from "@tanstack/redact/vite";
+import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
+import { themeInitScript } from "./src/lib/theme.ts";
+
+// Must match UI_ROUTE in @badag/vite, which serves this build at that prefix.
+const UI_BASE = "/__badag/";
+
 const config = defineConfig({
+    base: UI_BASE,
     resolve: { tsconfigPaths: true },
     environments: {
         client: { build: { sourcemap: false } },
-        ssr: { build: { rolldownOptions: { input: "./src/server.ts" } } },
     },
     plugins: [
+        {
+            name: "badag-theme-init",
+            transformIndexHtml: {
+                order: "pre",
+                handler: (html) => ({
+                    html,
+                    tags: [
+                        {
+                            children: themeInitScript,
+                            injectTo: "head-prepend",
+                            tag: "script",
+                        },
+                    ],
+                }),
+            },
+        },
         devtools(),
-        tanstackStart(),
+        tanstackRouter({ autoCodeSplitting: true, target: "react" }),
         tailwindcss(),
         viteReact(),
-        viteRedact(),
-        nitro(),
     ],
 });
 

@@ -1,13 +1,12 @@
 # @badag/dashboard
 
-The Badag web app: a TanStack Start (React 19) dashboard built with Vite and Tailwind CSS. The package is private and source-exported so [`@badag/vite`](../vite) can mount its routes and components later; until then it runs as a standalone app.
+The Badag web app: a static TanStack Router (React 19) single-page app built with Vite and Tailwind CSS. The package is private; [`@badag/vite`](../vite) copies the production build into its own `dist/ui` and serves it at `/__badag`.
 
 The overview and activity pages render static demo data from `src/features/dashboard/data.ts`.
 
 ## Requirements
 
 - Bun `1.4.4` (the workspace package manager).
-- Node.js `22.22+` on the `PATH` (Nitro's minimum).
 
 ## Local development
 
@@ -23,45 +22,44 @@ Start the app:
 bun run --cwd packages/dashboard dev
 ```
 
-`bun dev` runs `vite dev`; the Nitro plugin serves both the app and the server. The overview is the root page and activity lives at `/activity`.
+Vite serves the app under its mount prefix: open <http://localhost:5173/__badag/>. The overview is the root route and activity lives at `/__badag/activity`.
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `dev` | `vite dev` with the Nitro server on the Vite dev port |
-| `build` | `vite build` → Nitro output in `.output/` |
-| `preview` | Preview the production build through Nitro |
-| `start` | Run the built Node server from `.output/server/index.mjs` |
-| `generate-routes` | Regenerate `src/routeTree.gen.ts` with `tsr` |
-| `typecheck` | `tsrs --noEmit --fast` |
+| Script      | What it does                                   |
+| ----------- | ---------------------------------------------- |
+| `dev`       | `vite dev` with the app mounted at `/__badag/` |
+| `build`     | `vite build` → static SPA in `dist/`           |
+| `preview`   | Serve the production build at `/__badag/`      |
+| `typecheck` | `tsrs --noEmit --fast`                         |
 
-## Package export
+## Build and mount
 
-`package.json` exposes exactly one entry point: the app's SSR server.
+`vite build` emits `dist/index.html` plus hashed assets under `dist/assets/`. Asset URLs use the `/__badag/` base, so the build expects to be served at that prefix.
 
-| Specifier          | Target                                            |
-| ------------------ | ------------------------------------------------- |
-| `@badag/dashboard` | `src/server.ts` — the TanStack Start server entry |
-
-Internal modules resolve through the package's `#/*` subpath imports (`imports` in `package.json`, mirrored in `tsconfig.json`); they are not exported to consumers.
+`@badag/vite`'s build copies `dist/` into `packages/vite/dist/ui`, and its dev and preview middleware serves that directory at `/__badag`. The router reads `import.meta.env.BASE_URL` for its basepath, so the same build works under the plugin route.
 
 ## Source layout
 
 | Path | Responsibility |
 | --- | --- |
+| `index.html` | Static document shell; loads `src/main.tsx` |
 | `src/routes/` | File-based TanStack Router routes for the dashboard pages |
 | `src/features/dashboard/` | Overview and activity components, hooks, and demo data |
-| `src/integrations/tanstack-query/` | Query client context and SSR bridging |
-| `src/lib/theme.ts` | Light/dark preference: storage, document class, and the pre-paint head script |
+| `src/integrations/tanstack-query/` | Shared query client |
+| `src/lib/theme.ts` | Light/dark preference and the pre-paint head script |
 | `src/components/ui/` | shadcn (Base UI) primitives; configured in `components.json` |
-| `src/router.tsx` | Router factory; the package's default export |
-| `src/server.ts` | TanStack Start SSR entry loaded by Nitro |
-| `vite.config.ts` | Vite, TanStack Start, Tailwind, and the Nitro plugin |
+| `src/main.tsx` | Client entry: query provider and router |
+| `src/router.tsx` | Router factory with the Vite base as its basepath |
+| `vite.config.ts` | Vite, TanStack Router, Tailwind, and theme-script plugins |
+
+## Package export
+
+The package is private and exports nothing. Its only consumer is the workspace build: [`@badag/vite`](../vite) copies the `dist/` output.
 
 ## Deploy
 
-`bun run build` produces a standard Nitro `.output/` directory. Run it with Node (`bun run start`) or apply a Nitro deployment preset.
+The build is fully static. Serve `dist/` under `/__badag/` with an SPA fallback to `index.html` for client-side routes.
 
 ## Repository
 

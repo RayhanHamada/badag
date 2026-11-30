@@ -134,8 +134,8 @@ Roles are config, not new node types: `role` is `compute`, `router`, or `waiter`
 | `@badag/dialect-airflow` | first dialect: six presets, trigger-rule names, `>>` / `<<`, key convention, dialect findings |
 | `@badag/db-schema` | Drizzle schemas: revision-scoped graphs and runs (`main-db`), task executions (`orchestrator-db`) |
 | `@badag/sdk` | the published entry point for the Airflow dialect; bundles `@badag/core` and `@badag/dialect-airflow` |
-| `@badag/vite` | published Vite plugin; hook-free for now |
-| `@badag/dashboard` | private TanStack Start app; exports only its SSR server entry |
+| `@badag/vite` | published Vite plugin; serves the prebuilt dashboard at `/__badag` |
+| `@badag/dashboard` | private static TanStack Router app, built into `@badag/vite` |
 
 ## Status
 
