@@ -114,4 +114,4 @@ bun db:generate:do     # orchestrator-db → migrations/orchestrator-db
 
 ## Repository
 
-Part of the [Badag](../../README.md) workspace. The dashboard that consumes this API lives in [`apps/dashboard`](../dashboard).
+Part of the [Badag](../../README.md) workspace. The dashboard that consumes this API lives in [`packages/dashboard`](../../packages/dashboard).

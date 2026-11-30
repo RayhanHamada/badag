@@ -135,13 +135,13 @@ Roles are config, not new node types: `role` is `compute`, `router`, or `waiter`
 | `@badag/db-schema` | Drizzle schemas: revision-scoped graphs and runs (`main-db`), task executions (`orchestrator-db`) |
 | `@badag/sdk` | the published entry point for the Airflow dialect; bundles `@badag/core` and `@badag/dialect-airflow` |
 | `@badag/vite` | published Vite plugin; hook-free for now |
+| `@badag/dashboard` | TanStack Start dashboard served by Nitro v3; proxies `/api/v1` to the engine |
 
 ## Apps
 
 | App | Responsibility |
 | --- | --- |
 | `apps/engine` | Cloudflare Worker REST API: D1, orchestrator Durable Object, Worker Loader, dynamic Workflow dispatcher, and the `/api/v1` oRPC/OpenAPI routes |
-| `apps/dashboard` | TanStack Start dashboard served by Nitro v3; proxies `/api/v1` to the engine |
 
 ## Status
 

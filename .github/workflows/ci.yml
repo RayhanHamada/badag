@@ -75,7 +75,7 @@ jobs:
 
             - name: Install Playwright Chromium
               run: bunx playwright install --with-deps chromium
-              working-directory: apps/dashboard
+              working-directory: packages/dashboard
 
             - name: End-to-end tests
               run: bun run test:e2e
