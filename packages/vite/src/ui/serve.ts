@@ -2,18 +2,18 @@ import { getRequestListener } from "@hono/node-server";
 import type { Connect } from "vite";
 
 import { createUiApp } from "./app";
-import { DEFAULT_UI_ROUTE } from "./route";
 
 /**
- * Serves the Hono UI app from `uiDir` at {@link DEFAULT_UI_ROUTE}.
+ * Serves the Hono UI app from `uiDir` at `prefix`.
  *
  * Requests outside the UI route and non-GET/HEAD requests pass through to the
  * next Vite middleware.
  */
 export const createUiMiddleware = (
-    uiDir: string
+    uiDir: string,
+    prefix: string
 ): Connect.NextHandleFunction => {
-    const app = createUiApp(uiDir);
+    const app = createUiApp(uiDir, prefix);
     const listener = getRequestListener((request) => app.fetch(request));
 
     return (request, response, next) => {
@@ -24,8 +24,9 @@ export const createUiMiddleware = (
         const [pathname = ""] = (request.url ?? "/").split("?", 2);
 
         if (
-            pathname !== DEFAULT_UI_ROUTE &&
-            !pathname.startsWith(`${DEFAULT_UI_ROUTE}/`)
+            prefix !== "/" &&
+            pathname !== prefix &&
+            !pathname.startsWith(`${prefix}/`)
         ) {
             return next();
         }

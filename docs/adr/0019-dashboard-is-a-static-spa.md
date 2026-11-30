@@ -2,7 +2,7 @@
 
 **Status**: accepted
 
-The dashboard is built ahead of time as a static single-page app and copied into `@badag/vite`, which serves it at `/__badag` in dev and preview. The plugin starts no dashboard server and proxies no remote deployment.
+The dashboard is built ahead of time as a static single-page app and copied into `@badag/vite`, which serves it at a configurable prefix (`/__badag` by default) in dev and preview. The plugin starts no dashboard server and proxies no remote deployment.
 
 ## Context
 
@@ -12,7 +12,7 @@ The dashboard previously ran as a TanStack Start app with SSR and Nitro. Exposin
 
 - Build the dashboard as a static SPA: `index.html` plus hashed assets.
 - Copy that build into `@badag/vite`'s `dist/ui`.
-- Serve it from the plugin at a single UI route, with an SPA fallback for dashboard pages.
+- Serve it from the plugin at a configurable UI route, with an SPA fallback for dashboard pages.
 - Leave every host path outside the UI route untouched.
 - Do not ship an SSR or Nitro server for the dashboard.
 

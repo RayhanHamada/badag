@@ -6,8 +6,9 @@ import { defineConfig } from "vite";
 
 import { themeInitScript } from "./src/lib/theme.ts";
 
-// Must match UI_ROUTE in @badag/vite, which serves this build at that prefix.
-const UI_BASE = "/__badag/";
+// Relative assets let @badag/vite serve one dashboard build at any mount
+// prefix. The plugin injects <base href="<prefix>/"> at request time.
+const UI_BASE = "./";
 
 const config = defineConfig({
     base: UI_BASE,

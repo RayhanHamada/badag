@@ -1,6 +1,6 @@
 # @badag/vite
 
-The Vite plugin for Badag. It mounts the prebuilt [`@badag/dashboard`](../dashboard) at `/__badag` in the dev and preview servers.
+The Vite plugin for Badag. It mounts the prebuilt [`@badag/dashboard`](../dashboard) at `/__badag` by default in the dev and preview servers.
 
 ```ts
 import { badag } from "@badag/vite";
@@ -11,15 +11,23 @@ export default defineConfig({
 });
 ```
 
-Run `vite dev`, open <http://localhost:5173/__badag>, and the dashboard loads as a static SPA. The dashboard uses browser history: `/__badag/activity` is a dashboard page, and any unmatched path under `/__badag` falls back to the dashboard's `index.html`.
+Set `prefix` to mount the dashboard somewhere else:
+
+```ts
+badag({ prefix: "/badag" });
+```
+
+Run `vite dev`, open <http://localhost:5173/__badag>, and the dashboard loads as a static SPA. With a custom prefix, open that prefix instead. The dashboard uses browser history: `/__badag/activity` is a dashboard page by default, and any unmatched path under the prefix falls back to the dashboard's `index.html`.
 
 ## How it works
 
 The dashboard is built ahead of time and copied into this package at `dist/ui`. The plugin's [Hono](https://hono.dev/) app serves that directory for both `configureServer` and `configurePreviewServer`:
 
-- `/__badag` and `/__badag/` serve the dashboard entry.
-- Files under `/__badag/assets/` are served with immutable cache headers.
-- Any other path under `/__badag/` serves `index.html`.
+- The configured `prefix` and `prefix/` serve the dashboard entry.
+- Files under `prefix/assets/` are served with immutable cache headers.
+- Any other path under `prefix/` serves `index.html`.
+
+The dashboard build uses relative asset URLs; the middleware injects a `<base>` element pointing at the prefix, so one prebuilt dashboard serves any mount path.
 
 The Hono app handles routing and responses; `@hono/node-server` adapts it to Vite's Connect middleware. Requests outside the UI route pass through to the host app untouched.
 
