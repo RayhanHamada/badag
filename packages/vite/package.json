@@ -21,8 +21,8 @@
         "./package.json": "./package.json"
     },
     "scripts": {
-        "build": "tsdown && bun --bun scripts/copy-ui.ts",
-        "dev": "tsdown --watch --on-success \"bun --bun scripts/copy-ui.ts\"",
+        "build": "tsdown",
+        "dev": "tsdown --watch",
         "typecheck": "tsrs --noEmit --fast",
         "release": "bumpp",
         "prepublishOnly": "bun run build"

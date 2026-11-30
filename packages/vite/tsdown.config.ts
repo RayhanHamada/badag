@@ -1,3 +1,5 @@
+import { cp, rm } from "node:fs/promises";
+
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
@@ -5,4 +7,13 @@ export default defineConfig({
     format: ["esm"],
     dts: true,
     exports: true,
+    hooks: {
+        async "build:done"() {
+            const source = "node_modules/@badag/dashboard/dist";
+            const target = "dist/ui";
+
+            await rm(target, { force: true, recursive: true });
+            await cp(source, target, { recursive: true });
+        },
+    },
 });
