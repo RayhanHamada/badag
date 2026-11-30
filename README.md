@@ -6,8 +6,8 @@
 <h1 align="center">Badag</h1>
 
 <p align="center">
-  <strong>Strongly-typed DAGs.</strong><br />
-  Author with a dialect, compile to a versioned spec.
+  <strong>Strongly-typed DAG definitions.</strong><br />
+  Author with a dialect. Compile later.
 </p>
 
 <p align="center">
@@ -17,9 +17,9 @@
   <img alt="MIT license" src="https://img.shields.io/badge/MIT-license-blue" />
 </p>
 
-Badag is a TypeScript SDK for describing and validating task graphs. Dialects supply the authoring vocabulary — the first is Airflow-inspired — and compile to one frozen JSON spec plus a registry of implementations.
+Badag is a TypeScript SDK for authoring task graphs. The first dialect is Airflow-inspired. The SDK captures a logical DAG definition — a name, an optional description, and wiring expressions — and stops there.
 
-> **The graph is data. Code is keyed by node. Dialects compile to the same graph.**
+> **The graph is data. Code is keyed by node.**
 
 ## Install
 
@@ -27,11 +27,11 @@ Badag is a TypeScript SDK for describing and validating task graphs. Dialects su
 bun add @badag/sdk
 ```
 
-ESM-only, ships declaration files, and bundles the core and Airflow packages. One install covers authoring, compilation, and validation.
+ESM-only and ships declaration files. The public surface is authoring-only: `dag`, the Airflow presets, and trigger-rule constants.
 
-## A graph in 30 seconds
+## Quick start
 
-Using the Airflow dialect, a daily pricing job: wait for the vendor drop, extract prices, route by region, publish after the selected region finishes.
+A daily pricing job: wait for the vendor drop, extract prices, route by region, and publish after the selected region finishes.
 
 ```mermaid
 graph LR
@@ -44,10 +44,10 @@ graph LR
 ```
 
 ```ts
-import { branch, check, createDAG, sensor, task } from "@badag/sdk";
+import { branch, dag, sensor, task } from "@badag/sdk";
 
 const sourceReady = sensor("source-ready", {
-    predicate: () => true, // the vendor drop arrived
+    predicate: () => true,
     pokeIntervalMs: 60_000,
 });
 const extract = task("extract", {
@@ -67,46 +67,53 @@ const publish = task("publish", {
     run: () => "published",
 });
 
-const pricing = createDAG("daily-pricing")
-    .parse`${sourceReady} >> ${extract} >> ${route}`
-    .parse`${route} >> ${[us, eu]}`.parse`${[us, eu]} >> ${publish}`;
-
-check(pricing.spec()); // [] — structural and dialect findings
-
-const { spec, implementations, hash } = pricing.build();
-
-spec.nodes.length; // 6
-implementations.has("publish"); // true
-await hash(); // content hash of the registered tasks
+const pricing = dag(
+    {
+        name: "daily-pricing",
+        description: "Price the daily vendor drop per region.",
+    },
+    ($) => [
+        $`${sourceReady} >> ${extract} >> ${route}`,
+        $`${route} >> ${[us, eu]}`,
+        $`${[us, eu]} >> ${publish}`,
+    ]
+);
 ```
 
-`build()` splits the two channels:
-
-- The **spec** is pure data — node keys, open types, JSON config, labeled edges, and a content revision. It is frozen, callback-free, and serializable.
-- The **implementations** are build-local code keyed by node key. They never enter the spec.
-- The **hash** is the asynchronous content hash of the registered tasks: every task's type, config (minus description), and behavior source, sorted so registration order and task names do not matter. Topology stays in `spec.revision`.
-
-The node key is the only join. A spec loaded from storage and a DAG built in memory cross the same seams: `check(spec)`, `orderSpec(spec)`, and `build()`.
-
-## Dialects
-
-`@badag/dialect-airflow` is the first dialect, and the only one that ships today. It supplies the presets, `>>` / `<<` notation, Airflow key convention, and dialect findings documented below.
-
-The core graph and task layers contain no Airflow vocabulary: `@badag/core` owns the spec, structural checks, and the implementation registry keyed by node. A future dialect — not yet built — can add its own presets, notation, and checks, then compile to the same `GraphSpec` v1. The spec keeps `role`, `triggerRule`, and `retries` as config data, so a future runtime can consume it without a spec change.
-
-## Wiring
+`pricing` is a `DagDefinition`:
 
 ```ts
-dag.parse`${a} >> ${b} >> ${c}`; // a -> b -> c
-dag.parse`${a} >> ${b} << ${c}`; // a -> b, c -> b
-dag.parse`${route} >> ${[us, eu]}`; // route labels "us" and "eu"
+pricing.name; // "daily-pricing"
+pricing.description; // "Price the daily vendor drop per region."
+pricing.expressions.length; // 3
 ```
 
-An edge **out of a router** carries the target node's key as its route label; every other edge is unlabeled. A route label is therefore always a node key. Wiring is transactional: a rejected operand, label, edge, or duplicate leaves the DAG unchanged.
+`dag` captures each expression verbatim. It does not parse the operators, register tasks, validate the graph, or compile a spec.
+
+## Expressions
+
+The second argument receives a tagged-template function. Return one expression or an array:
+
+```ts
+dag({ name: "etl" }, ($) => $`${extract} >> ${load}`);
+
+dag({ name: "etl" }, ($) => [
+    $`${source} >> ${extract}`,
+    $`${extract} >> ${load}`,
+]);
+```
+
+Airflow notation is preserved for the compiler:
+
+- `a >> b` makes `b` downstream of `a`.
+- `a << b` makes `b` upstream of `a`.
+- `[a, b]` is a group; the compiler expands every endpoint.
+
+An edge out of a router will carry the target node's key as its route label. The compiler owns that interpretation; `dag` only records the expression.
 
 ## Presets
 
-Every preset accepts `description`, `config`, and `triggerRule`; `task` also accepts `output`. No preset declares an input schema: callbacks receive only their node key, and the SDK does not define a payload.
+Every preset accepts `description`, `config`, and `triggerRule`; `task` also accepts `output`. No preset declares an input schema: callbacks receive only their node key.
 
 | Preset | Role | Config | Notes |
 | --- | --- | --- | --- |
@@ -117,26 +124,25 @@ Every preset accepts `description`, `config`, and `triggerRule`; `task` also acc
 | `shortCircuit` | router | `branches: ["run","skip"]` | two fixed labels |
 | `trigger` | compute | `dagId`, `waitForCompletion` | targets another DAG |
 
-Roles are config, not new node types: `role` is `compute`, `router`, or `waiter`. A custom type declares a router by setting `config.role`. `triggerRule` and `retries` are stored as config data for a future runtime; this SDK does not interpret them.
+`role` is config, not a node type. `triggerRule` and `retries` are stored for a future runtime; the SDK does not interpret them.
 
-## Findings
+## Scope
 
-`check(spec)` returns structural findings followed by dialect findings, each `{ code, subjects, message }`:
+The SDK is authoring-only today. It does not register tasks, parse or validate expressions, check graph findings, compile a spec, execute a DAG, or persist anything.
 
-- Structural: `duplicate-node`, `unknown-node`, `self-edge`, `cycle`.
-- Dialect: `invalid-dag-id`, `invalid-node-key`, `duplicate-declared-branch`, `invalid-declared-branch`, `unrouted-branch`, `undeclared-branch-target`, `label-key-mismatch`, `self-trigger`.
+The internal graph stack already models the next stages: a frozen `GraphSpec`, implementations keyed by node, structural and dialect findings, and content revisions. Those stages are not exposed through `@badag/sdk` yet.
 
 ## Packages
 
-| Package | Responsibility |
-| --- | --- |
-| `@badag/core` | dialect-agnostic graph primitive and DAG builder: nodes, labeled edges, order, cycles, structural findings, the spec, implementation registry, `build()` |
-| `@badag/dialect-airflow` | first dialect: six presets, trigger-rule names, `>>` / `<<`, key convention, dialect findings |
-| `@badag/db-schema` | Drizzle schemas: revision-scoped graphs and runs (`main-db`), task executions (`orchestrator-db`) |
-| `@badag/sdk` | the published entry point for the Airflow dialect; bundles `@badag/core` and `@badag/dialect-airflow` |
-| `@badag/vite` | published Vite plugin; serves the prebuilt dashboard at `/__badag` |
-| `@badag/dashboard` | private static TanStack Router app, built into `@badag/vite` |
+| Package                  | Role                                            |
+| ------------------------ | ----------------------------------------------- |
+| `@badag/sdk`             | published authoring API                         |
+| `@badag/core`            | internal graph model, spec, builder, and checks |
+| `@badag/dialect-airflow` | internal Airflow presets and notation           |
+| `@badag/db-schema`       | internal persistence schema                     |
+| `@badag/vite`            | published Vite plugin serving the dashboard     |
+| `@badag/dashboard`       | private dashboard app built into the plugin     |
 
 ## Status
 
-Pre-release (`0.0.0`). The SDK and the Vite plugin are the published packages; the others are source-only workspace packages. Airflow is the only dialect today; `@badag/core` carries no Airflow vocabulary, and the spec keeps `role`, `triggerRule`, and `retries` as config data, so future dialects can compile to the same spec. `@badag/db-schema` stores revision-scoped graphs: immutable revisions own the serialized spec, node rows, and labeled edges; runs reference a revision; task executions live in a second database. The SDK describes and validates graphs; it does not execute or persist them, and no execution runtime ships yet.
+Pre-release (`0.0.0`). `@badag/sdk` and `@badag/vite` are published; the other packages are source-only. Airflow is the only dialect. The SDK describes DAGs only; compilation and execution remain later stages.

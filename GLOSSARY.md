@@ -8,7 +8,9 @@ A TypeScript SDK for declaring task graphs through dialects, wiring dependencies
 
 **Graph**: The task-agnostic structure of nodes and labeled edges, with ordering and structural checks. It does not know roles, presets, or implementations. _Avoid_: topology, network
 
-**DAG**: A directed acyclic graph of nodes and execution dependencies. A DAG definition is data; it does not execute. _Avoid_: workflow, pipeline
+**DAG**: A directed acyclic graph of nodes and execution dependencies. A DAG is data; it does not execute. _Avoid_: workflow, pipeline
+
+**DAG definition**: The user-space declaration returned by `dag`: a name, optional description, and captured wiring expressions. It is inert; registration, validation, and compilation happen downstream. _Avoid_: DAG builder, compiled DAG
 
 **DAG builder**: The mutable authoring form of a DAG, carrying node definitions and implementations until `build()` splits them into a built DAG. _Avoid_: workflow builder, graph editor
 

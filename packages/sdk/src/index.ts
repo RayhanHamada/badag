@@ -1,13 +1,17 @@
+export { dag } from "./dag";
+
+export type {
+    AirflowExpression,
+    AirflowExpressionTag,
+    DagDefinition,
+    DagExpression,
+    DagOptions,
+} from "./dag";
+
 export {
-    AIRFLOW_FINDING_CODE,
-    AirflowDAG,
     branch,
-    check,
-    checkAirflow,
-    createDAG,
     DEFAULT_TRIGGER_RULE,
     delay,
-    isAirflowKey,
     sensor,
     shortCircuit,
     task,
@@ -16,8 +20,6 @@ export {
 } from "@badag/dialect-airflow";
 
 export type {
-    AirflowFinding,
-    AirflowFindingCode,
     BranchChoice,
     BranchChooser,
     BranchConfig,
@@ -38,35 +40,4 @@ export type {
     TriggerConfig,
     TriggerOptions,
     TriggerRule,
-    WiringOperand,
 } from "@badag/dialect-airflow";
-
-export {
-    canonicalStringify,
-    checkSpec,
-    defineNode,
-    GRAPH_FINDING_CODE,
-} from "@badag/core";
-
-export type {
-    AnyImplementation,
-    AnyNodeDefinition,
-    AnySchema,
-    BuiltDAG,
-    DAGChange,
-    GraphCheckInput,
-    GraphEdge,
-    GraphFinding,
-    GraphFindingCode,
-    GraphNode,
-    GraphNodeInput,
-    GraphSpec,
-    Implementation,
-    JsonObject,
-    JsonValue,
-    MaybePromise,
-    NodeContext,
-    NodeDefinition,
-    NodeDefinitionInput,
-    NodeProducedOf,
-} from "@badag/core";
