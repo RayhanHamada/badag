@@ -1,15 +1,19 @@
 # @badag/vite
 
-The Vite plugin for Badag. It is a valid, hook-free plugin today: the factory returns a named plugin so it can be registered in a Vite config while build-time integration is still empty.
+The Vite plugin for Badag. It is a valid plugin today: the factory returns a named plugin and sets `appType: "custom"` while build-time integration is still empty.
 
 ```ts
 import { badag } from "@badag/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-    plugins: [badag()],
+    plugins: [badag({})],
 });
 ```
+
+## Example
+
+[`example/`](./example) is a runnable fixture that registers the plugin, builds the plugin package, and serves a page through Vite middleware. See [`example/README.md`](./example/README.md).
 
 ## Install
 

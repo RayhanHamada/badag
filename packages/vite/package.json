@@ -28,7 +28,7 @@
         "prepublishOnly": "bun run build"
     },
     "dependencies": {
-        "@cloudflare/vite-plugin": "^1.70.2"
+        "@cloudflare/vite-plugin": "^2.0.0-rc.7"
     },
     "devDependencies": {
         "bumpp": "^12.3.0",
