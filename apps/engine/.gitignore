@@ -1,6 +1,0 @@
-node_modules
-.cloudflare
-.output
-dist
-*.local
-.env

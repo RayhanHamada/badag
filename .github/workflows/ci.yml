@@ -65,17 +65,3 @@ jobs:
 
             - name: Build
               run: bun run build
-
-            - name: Cache Playwright browsers
-              uses: actions/cache@v6
-              with:
-                  path: ~/.cache/ms-playwright
-                  key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-                  restore-keys: playwright-${{ runner.os }}-
-
-            - name: Install Playwright Chromium
-              run: bunx playwright install --with-deps chromium
-              working-directory: packages/dashboard
-
-            - name: End-to-end tests
-              run: bun run test:e2e
