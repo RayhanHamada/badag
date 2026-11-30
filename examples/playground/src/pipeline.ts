@@ -1,4 +1,5 @@
 import { branch, createDAG, sensor, task } from "@badag/sdk";
+import type { AirflowDAG } from "@badag/sdk";
 
 export const REGIONS = ["us", "eu"] as const;
 
@@ -6,7 +7,7 @@ export const REGIONS = ["us", "eu"] as const;
  * Author the daily-pricing DAG. Edit this file to experiment with the
  * Airflow dialect.
  */
-export function buildPricingDAG() {
+export function buildPricingDAG(): AirflowDAG {
     const sourceReady = sensor("source-ready", {
         description: "Wait for the vendor price drop",
         predicate: () => true,

@@ -8,12 +8,12 @@
 
 import type { JsonObject } from "../graph";
 import { freezeConfig } from "../graph";
+import { nodeHashOf } from "./hash";
 import type {
     AnySchema,
     Implementation,
     MaybePromise,
     NodeContext,
-    NodePayloadOf,
     NodeProducedOf,
 } from "./types";
 
@@ -21,7 +21,6 @@ import type {
 export interface NodeDefinitionInput<
     Key extends string = string,
     Type extends string = string,
-    Input extends AnySchema = AnySchema,
     Output extends AnySchema = AnySchema,
     Config extends JsonObject = JsonObject,
 > {
@@ -38,10 +37,6 @@ export interface NodeDefinitionInput<
      */
     readonly config?: Config;
     /**
-     * Schema for the value delivered in `ctx.payload`.
-     */
-    readonly input?: Input;
-    /**
      * Schema for the value the node produces.
      */
     readonly output?: Output;
@@ -50,15 +45,21 @@ export interface NodeDefinitionInput<
      * implementation is supplied later or by the runtime.
      */
     readonly run?: (
-        ctx: NodeContext<Key, NodePayloadOf<Input>>
+        ctx: NodeContext<Key>
     ) => MaybePromise<NodeProducedOf<Output>>;
+    /**
+     * Source text used for the content hash instead of `run.toString()`.
+     *
+     * Presets use it when the registered callback is a generated wrapper and
+     * the behavior that determines the node lives in an option.
+     */
+    readonly hashSource?: string;
 }
 
 /** A node declaration with its key, type, config, and implementation. */
 export interface NodeDefinition<
     Key extends string = string,
     Type extends string = string,
-    Input extends AnySchema = AnySchema,
     Output extends AnySchema = AnySchema,
     Config extends JsonObject = JsonObject,
 > {
@@ -66,18 +67,21 @@ export interface NodeDefinition<
     readonly type: Type;
     readonly config: Config;
     /**
+     * Content hash of the type, config (minus `description`), and behavior
+     * source. The key and description are excluded.
+     *
+     * Lazily computed on first call and cached; the promise owns the digest,
+     * so repeated calls do not rehash.
+     */
+    readonly hash: () => Promise<string>;
+    /**
      * `undefined` when the node was declared without code.
      */
-    readonly implementation?: Implementation<Key, Input, Output>;
+    readonly implementation?: Implementation<Key, Output>;
 }
 
 /** A node definition with its literals erased for registration. */
-export type AnyNodeDefinition = NodeDefinition<
-    string,
-    string,
-    AnySchema,
-    AnySchema
->;
+export type AnyNodeDefinition = NodeDefinition<string, string, AnySchema>;
 
 /**
  * Build a node definition.
@@ -88,12 +92,11 @@ export type AnyNodeDefinition = NodeDefinition<
 export function defineNode<
     const Key extends string,
     const Type extends string,
-    Input extends AnySchema = undefined,
     Output extends AnySchema = undefined,
     Config extends JsonObject = JsonObject,
 >(
-    input: NodeDefinitionInput<Key, Type, Input, Output, Config>
-): NodeDefinition<Key, Type, Input, Output, Config> {
+    input: NodeDefinitionInput<Key, Type, Output, Config>
+): NodeDefinition<Key, Type, Output, Config> {
     if (input.key.trim() === "") {
         throw new Error("Node key cannot be empty");
     }
@@ -102,16 +105,29 @@ export function defineNode<
         throw new Error(`Node "${input.key}" needs a non-empty type`);
     }
 
+    const { key, type } = input;
+    const config = freezeConfig(input.config);
+
+    const source =
+        input.hashSource ??
+        (input.run === undefined ? undefined : input.run.toString());
+
+    let hash: Promise<string> | undefined;
+
     return Object.freeze({
-        key: input.key,
-        type: input.type,
-        config: freezeConfig(input.config),
+        key,
+        type,
+        config,
+        hash: () => {
+            hash ??= nodeHashOf(type, config, source);
+
+            return hash;
+        },
         implementation:
             input.run === undefined
                 ? undefined
                 : Object.freeze({
                       run: input.run,
-                      input: input.input,
                       output: input.output,
                   }),
     });

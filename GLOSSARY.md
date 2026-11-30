@@ -22,6 +22,10 @@ A TypeScript SDK for declaring task graphs through dialects, wiring dependencies
 
 **Revision**: The content identity of one immutable graph definition, derived from its nodes and edges. Historical runs reference a revision. _Avoid_: version, build, snapshot
 
+**Task hash**: The asynchronous content hash of one task definition: its type, config with description removed, and behavior source. The key and description are excluded. _Avoid_: task id, revision
+
+**DAG hash**: The content hash of a DAG's registered task set, computed from each task hash sorted so registration order and task names do not matter. Topology and names stay in the revision. _Avoid_: revision, version
+
 **Node**: One unit in a graph, identified by its key. A node is data in the spec; what it does lives in an implementation. _Avoid_: vertex, step, job
 
 **Node key**: The declared identifier of a node, unique within its graph. Nothing derives or rewrites it, and it is the join between a spec and an implementation. _Avoid_: id, name, slug, content hash, UUID
@@ -42,11 +46,11 @@ A TypeScript SDK for declaring task graphs through dialects, wiring dependencies
 
 **Edge**: A directed requirement that an upstream node finish before a downstream node becomes ready. An edge may carry one route label. Cycles are invalid. _Avoid_: link, connection, dependency arrow
 
-**Route label**: The string an edge carries so a router's selection can activate it. An edge out of a router defaults to the target node's key; every other edge is unlabeled unless overridden. Labels are data; the graph layer never interprets them. _Avoid_: branch name, edge condition
+**Route label**: The string an edge carries so a router's selection can activate it; it is edge data, not a node identifier. In the Airflow dialect a router edge's label is its target's key, so the strings always match. _Avoid_: branch name, edge condition
 
 **Activation policy**: The rule a node evaluates over its route-active incoming edges to decide whether it runs, is skipped, or waits. _Avoid_: trigger rule (reserved for the Airflow preset), join rule
 
-**Implementation**: The code registered for a node key — the callable and any schema it declares. Implementations are build-local and never part of the spec. _Avoid_: behavior, handler, executor, function
+**Implementation**: The code registered for a node key — the callable and its optional output schema. Implementations are build-local and never part of the spec. _Avoid_: behavior, handler, executor, function
 
 **Finding**: One problem reported by a check, carrying a code, the values involved, and a message. Structural findings come from the graph layer; dialect findings are composed by the caller. Distinct from an error: wiring throws, a check reports. _Avoid_: violation, error, issue, warning
 
@@ -58,7 +62,7 @@ A TypeScript SDK for declaring task graphs through dialects, wiring dependencies
 
 **Preset**: A named authoring form in a dialect that fixes one node type and role and produces a node definition. _Avoid_: task kind, operator, template
 
-**Node options**: The authoring inputs a preset accepts — description, extra config, activation policy, schemas, and preset-specific fields. They become node config and implementation; they are not stored as a unit. _Avoid_: task metadata, settings, attributes
+**Node options**: The values a preset accepts — description, extra config, activation policy, output schema, and preset-specific fields. They become node config and implementation; they are not stored as a unit. _Avoid_: task metadata, settings, attributes
 
 **Preset config**: The part of node config a preset exposes — the keys it makes available and what they mean. It belongs to the preset, not the graph layer. _Avoid_: node options, settings
 
@@ -70,10 +74,6 @@ The first Badag dialect.
 
 **Task definition**: The dialect's authoring form of a compute node: a key, an implementation, and optional node options declared before the node belongs to any DAG. _Avoid_: task spec, task template, unregistered task
 
-**Payload**: The value a task receives, typed by its input schema. Without an input schema the payload is `undefined`. _Avoid_: argument, params, data
-
-**Input schema**: An optional Standard Schema declared on an implementation that types its payload. It is never applied by the SDK. _Avoid_: validator, parser, params schema
-
 **Output schema**: An optional Standard Schema declared on an implementation that constrains the value the node produces. A fixed-result preset describes its produced value at the type level without declaring a runtime schema. _Avoid_: result schema, return type
 
 **Produced value**: The value a node yields, typed by its output schema. Without one the value is `unknown`. _Avoid_: result, return value, output
@@ -84,11 +84,9 @@ The first Badag dialect.
 
 **Branch task**: An Airflow preset of a router node that chooses one or more route labels. _Avoid_: branch operator, switch
 
-**Declared branch**: A route label listed in a branch preset's declared set. Every declared label must have an outgoing edge from the branch, and no outgoing edge from the branch may carry an undeclared label. A branch preset that declares nothing is unconstrained. By default an edge's label is the target node's key; an override pairs a different label with that node. _Avoid_: branch target, branch child
+**Declared branch**: A route label listed in a branch preset's declared set, which must appear on an outgoing edge from the branch with no undeclared labels; an empty declaration is unconstrained. A declared branch names a target node, because a route label is that node's key. _Avoid_: branch target, branch child
 
-**Label override**: A routed operand that pairs a route label with a node, so the edge carries a label other than the target's key. It exists so a route name never has to dictate a node's identity. _Avoid_: named edge, alias, renamed branch
-
-**Short-circuit task**: An Airflow preset of a router node with two labels, run and skip. _Avoid_: gate, guard
+**Short-circuit task**: An Airflow preset of a router node with two labels, run and skip; its targets are the nodes keyed run and skip. _Avoid_: gate, guard
 
 **Trigger task**: An Airflow preset of a compute node that starts a different DAG and may suspend on the run it started. The target is a DAG id; a trigger that targets its own DAG is a self trigger: valid to declare, impossible to execute. _Avoid_: child DAG task, launcher
 
@@ -110,6 +108,8 @@ The first Badag dialect.
 
 **Unrouted branch**: The dialect finding for a declared branch with no outgoing labeled edge. A branch preset that declares nothing is unconstrained, so it is never unrouted. _Avoid_: missing branch, incomplete branch, dangling branch
 
+**Label-key mismatch**: The dialect finding for a labeled edge whose label is not the target node's key. Route labels and node keys are one vocabulary, so the two must match. _Avoid_: label drift, renamed edge
+
 **Invalid declared branch**: The dialect finding for a declared branch that could never be a node key, such as an empty or whitespace-only label. _Avoid_: bad branch name, malformed branch
 
 **Invalid node key**: The dialect finding for a node key that does not follow the Airflow key convention. _Avoid_: bad task id, malformed task id
@@ -117,6 +117,16 @@ The first Badag dialect.
 **Invalid DAG id**: The dialect finding for a DAG id that does not follow the Airflow key convention. _Avoid_: bad DAG id, malformed DAG id
 
 **Self trigger**: The dialect finding for a trigger preset whose target is the DAG that contains it. The declaration is legal, but running it would start a second copy of the same graph, so no scheduler can execute it. _Avoid_: recursive trigger, trigger loop
+
+## Dashboard
+
+**Dashboard**: Badag's web interface for inspecting graphs and activity. _Avoid_: UI, admin app, console
+
+**Host app**: The Vite application that registers the Badag plugin; it owns every path outside the UI route. _Avoid_: parent app, consumer app, user app
+
+**UI route**: The single URL prefix reserved for the dashboard in a Vite host; every dashboard page sits beneath it. _Avoid_: route, dashboard route, mount path, base path
+
+**Dashboard page**: A client-side location inside the dashboard, such as overview or activity. _Avoid_: route, client route, screen
 
 ## Execution (deferred)
 

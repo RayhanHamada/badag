@@ -73,16 +73,18 @@ const pricing = createDAG("daily-pricing")
 
 check(pricing.spec()); // [] — structural and dialect findings
 
-const { spec, implementations } = pricing.build();
+const { spec, implementations, hash } = pricing.build();
 
 spec.nodes.length; // 6
 implementations.has("publish"); // true
+await hash(); // content hash of the registered tasks
 ```
 
 `build()` splits the two channels:
 
 - The **spec** is pure data — node keys, open types, JSON config, labeled edges, and a content revision. It is frozen, callback-free, and serializable.
 - The **implementations** are build-local code keyed by node key. They never enter the spec.
+- The **hash** is the asynchronous content hash of the registered tasks: every task's type, config (minus description), and behavior source, sorted so registration order and task names do not matter. Topology stays in `spec.revision`.
 
 The node key is the only join. A spec loaded from storage and a DAG built in memory cross the same seams: `check(spec)`, `orderSpec(spec)`, and `build()`.
 
@@ -97,15 +99,14 @@ The core graph and task layers contain no Airflow vocabulary: `@badag/core` owns
 ```ts
 dag.parse`${a} >> ${b} >> ${c}`; // a -> b -> c
 dag.parse`${a} >> ${b} << ${c}`; // a -> b, c -> b
-dag.parse`${route} >> ${[us, eu]}`; // labeled edges us and eu
-dag.parse`${route} >> ${labeled("us", processUs)}`; // explicit label
+dag.parse`${route} >> ${[us, eu]}`; // route labels "us" and "eu"
 ```
 
-An edge **out of a router** defaults to the target's key as its route label. Every other edge is unlabeled. `labeled(label, node)` overrides the default, so a route name never dictates a node's key. Wiring is transactional: a rejected operand, label, edge, or duplicate leaves the DAG unchanged.
+An edge **out of a router** carries the target node's key as its route label; every other edge is unlabeled. A route label is therefore always a node key. Wiring is transactional: a rejected operand, label, edge, or duplicate leaves the DAG unchanged.
 
 ## Presets
 
-Every preset accepts `description`, `config`, and `triggerRule`. `task` also accepts `input` and `output`; `branch`, `sensor`, `shortCircuit`, and `trigger` accept `input`; `delay` declares neither schema.
+Every preset accepts `description`, `config`, and `triggerRule`; `task` also accepts `output`. No preset declares an input schema: callbacks receive only their node key, and the SDK does not define a payload.
 
 | Preset | Role | Config | Notes |
 | --- | --- | --- | --- |
@@ -123,7 +124,7 @@ Roles are config, not new node types: `role` is `compute`, `router`, or `waiter`
 `check(spec)` returns structural findings followed by dialect findings, each `{ code, subjects, message }`:
 
 - Structural: `duplicate-node`, `unknown-node`, `self-edge`, `cycle`.
-- Dialect: `invalid-dag-id`, `invalid-node-key`, `duplicate-declared-branch`, `invalid-declared-branch`, `unrouted-branch`, `undeclared-branch-target`, `self-trigger`.
+- Dialect: `invalid-dag-id`, `invalid-node-key`, `duplicate-declared-branch`, `invalid-declared-branch`, `unrouted-branch`, `undeclared-branch-target`, `label-key-mismatch`, `self-trigger`.
 
 ## Packages
 
@@ -133,7 +134,8 @@ Roles are config, not new node types: `role` is `compute`, `router`, or `waiter`
 | `@badag/dialect-airflow` | first dialect: six presets, trigger-rule names, `>>` / `<<`, key convention, dialect findings |
 | `@badag/db-schema` | Drizzle schemas: revision-scoped graphs and runs (`main-db`), task executions (`orchestrator-db`) |
 | `@badag/sdk` | the published entry point for the Airflow dialect; bundles `@badag/core` and `@badag/dialect-airflow` |
-| `@badag/vite` | published Vite plugin; hook-free for now |
+| `@badag/vite` | published Vite plugin; serves the prebuilt dashboard at `/__badag` |
+| `@badag/dashboard` | private static TanStack Router app, built into `@badag/vite` |
 
 ## Status
 

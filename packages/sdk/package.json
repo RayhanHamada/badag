@@ -32,10 +32,9 @@
         "@badag/core": "workspace:*",
         "@badag/dialect-airflow": "workspace:*",
         "bumpp": "^12.3.0",
-        "tsdown": "^0.23.1",
-        "tsrs": "^7.1.0-beta.tsrs5",
-        "typescript": "7.1.0-beta",
-        "vitest": "^5.0.5"
+        "tsdown": "^0.23.7",
+        "tsrs": "^7.1.0-beta.tsrs6",
+        "vitest": "^5.1.2"
     },
     "inlinedDependencies": {
         "@standard-schema/spec": "1.1.0"

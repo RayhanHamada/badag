@@ -3,13 +3,9 @@
     "tasks": {
         "build": {
             "dependsOn": ["^build"],
-            "outputs": [".cloudflare/output/**", "dist", ".crust"]
+            "outputs": [".cloudflare/output/**", ".output/**", "dist", ".crust"]
         },
         "test": {
-            "dependsOn": ["^build"],
-            "outputs": ["reports/**"]
-        },
-        "test:e2e": {
             "dependsOn": ["^build"],
             "outputs": ["reports/**"]
         },

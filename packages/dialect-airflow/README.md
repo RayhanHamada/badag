@@ -27,11 +27,24 @@ import {
 | `shortCircuit` | `short_circuit` | `router`  | `branches: ["run", "skip"]`  |
 | `trigger`      | `trigger`       | `compute` | `dagId`, `waitForCompletion` |
 
-Every preset accepts `description`, `config`, and `triggerRule`. `task` also accepts `input` and `output`; `branch`, `sensor`, `shortCircuit`, and `trigger` accept `input`; `delay` declares neither schema. `triggerRule` is stored only when supplied; the dialect exposes `all_success` as the default name, but the SDK does not apply it.
+Every preset accepts `description`, `config`, and `triggerRule`; `task` also accepts `output`. `triggerRule` is stored only when supplied; the dialect exposes `all_success` as the default name, but the SDK does not apply it.
 
 Each preset returns its own config type (`TaskConfig`, `BranchConfig`, `SensorConfig`, `DelayConfig`, `ShortCircuitConfig`, `TriggerConfig`), so `node.config` exposes the keys that preset writes.
 
 `delay` and `trigger` may omit code; their behavior is execution-defined. A declaration without an implementation still enters the spec.
+
+## Hashes
+
+Every preset returns a definition with `hash(): Promise<string>`. The hash covers the type, the config with `description` removed, and the behavior source:
+
+- `task`: `run`
+- `branch`: `choose`
+- `sensor`: `predicate`
+- `delay`: no code; `durationMs` and the rest of the config
+- `shortCircuit`: `condition`, not the generated `run` wrapper
+- `trigger`: `run` when supplied, plus `dagId` and `waitForCompletion`
+
+The key and description never affect the hash. `dag.hash()` hashes the sorted task hashes, so registration order and names do not matter; wiring stays in the spec revision.
 
 ## Wiring
 
@@ -42,15 +55,14 @@ const dag = createDAG("pricing").parse`${source} >> ${extract} >> ${route}`
 
 - One expression per call. A newline, leading or trailing text, an empty list, a nested list, or a non-task operand is rejected.
 - `>>` points from left to right; `<<` points back.
-- An edge **out of a router** (`branch` or `short_circuit`) defaults to the target's key as its label. Every other edge is unlabeled.
-- `labeled(label, node)` overrides the label, so a route name never dictates a node's key. A label on the left side of an operator is rejected.
+- An edge **out of a router** (`branch` or `short_circuit`) carries the target's key as its label. Every other edge is unlabeled. Route labels and node keys are one vocabulary; there is no label override.
 - Repeating a statement is legal when the same definition is supplied again; a different definition under the same key throws.
 
 ## Findings
 
 `checkAirflow(spec)` returns dialect findings; `check(spec)` returns `checkSpec(spec)` followed by `checkAirflow(spec)`. Codes are kebab-case:
 
-`invalid-dag-id`, `invalid-node-key`, `duplicate-declared-branch`, `invalid-declared-branch`, `unrouted-branch`, `undeclared-branch-target`, `self-trigger`.
+`invalid-dag-id`, `invalid-node-key`, `duplicate-declared-branch`, `invalid-declared-branch`, `unrouted-branch`, `undeclared-branch-target`, `label-key-mismatch`, `self-trigger`.
 
 A branch that declares no labels is unconstrained. A branch that declares labels must route every one of them, and may not route anything else.
 
