@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import type { Plugin } from "vite";
 
+import { apiPlugin } from "./api/plugin";
 import { uiPlugin } from "./ui";
 import { DEFAULT_UI_ROUTE } from "./ui/route";
 
@@ -14,7 +15,10 @@ const UI_DIR = path.resolve(
 
 export interface BadagOptions {
     /**
-     * URL path where the dashboard is mounted.
+     * URL path where the dashboard and API are mounted.
+     *
+     * The dashboard serves under the prefix; the API serves under
+     * `${prefix}/api`.
      *
      * @default "/__badag"
      */
@@ -30,10 +34,13 @@ const normalizePrefix = (prefix: string): string => {
 /**
  * Badag's Vite plugin.
  *
- * Mounts the prebuilt dashboard at `prefix` in dev and preview.
+ * Mounts the prebuilt dashboard and engine API in dev and preview.
  */
 export function badag(options: BadagOptions = {}): Plugin[] {
     const prefix = normalizePrefix(options.prefix ?? DEFAULT_UI_ROUTE);
+    const apiPrefix = prefix === "/" ? "/api" : `${prefix}/api`;
 
-    return [uiPlugin(UI_DIR, prefix)];
+    // The API owns its subtree; the UI fallback owns everything else under
+    // the prefix, so the API middleware must be registered first.
+    return [apiPlugin(apiPrefix), uiPlugin(UI_DIR, prefix)];
 }

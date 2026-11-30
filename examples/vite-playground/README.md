@@ -1,6 +1,6 @@
 # @badag/vite-playground
 
-Runnable Vite app that loads [`@badag/vite`](../../packages/vite) from the workspace. Vite serves the playground page at `/` and the plugin middleware serves the dashboard at `/__badag`.
+Runnable Vite app that loads [`@badag/vite`](../../packages/vite) from the workspace. Vite serves the playground page at `/` and the plugin middleware serves the dashboard at `/__badag` plus the engine API at `/__badag/api`.
 
 ## Run
 
@@ -12,7 +12,7 @@ bun run --cwd examples/vite-playground build:plugin
 bun run --cwd examples/vite-playground dev
 ```
 
-`build:plugin` builds the dashboard and the plugin package once; the dev script is plain `vite dev`. Open <http://127.0.0.1:5173/> for the playground page and <http://127.0.0.1:5173/__badag> for the dashboard.
+`build:plugin` builds the dashboard and the plugin package once; the dev script is plain `vite dev`. Open <http://127.0.0.1:5173/> for the playground page, <http://127.0.0.1:5173/__badag> for the dashboard, and <http://127.0.0.1:5173/__badag/api/docs> for the API reference.
 
 You can also run Vite directly in this directory after the plugin build:
 

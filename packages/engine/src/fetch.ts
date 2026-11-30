@@ -13,9 +13,20 @@ const errorStatusMap = {
     REQUEST_REJECTED: 422,
 };
 
+const normalizePrefix = (prefix: string): `/${string}` => {
+    const rooted = prefix.startsWith("/") ? prefix : `/${prefix}`;
+    const normalized = rooted.replace(/\/+$/u, "") || "/";
+
+    // SAFETY: rooted starts with "/" and stripping trailing slashes preserves
+    // that; an empty result becomes "/".
+    return normalized as `/${string}`;
+};
+
 export function createFetchHandler(
-    prefix: `/${string}`
+    prefix: string
 ): (request: Request) => Promise<Response> {
+    const apiPrefix = normalizePrefix(prefix);
+
     const generator = new OpenAPIGenerator({
         converters: [new ValibotToJsonSchemaConverter({ cache: true })],
     });
@@ -34,7 +45,7 @@ export function createFetchHandler(
                                 title: "Badag Engine API",
                                 version: "0.0.0",
                             },
-                            servers: [{ url: prefix }],
+                            servers: [{ url: apiPrefix }],
                         },
                     }),
             }),
@@ -43,7 +54,7 @@ export function createFetchHandler(
 
     return async function fetch(request: Request): Promise<Response> {
         const { matched, response } = await handler.handle(request, {
-            prefix,
+            prefix: apiPrefix,
             context: {},
         });
 

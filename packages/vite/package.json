@@ -28,6 +28,7 @@
         "prepublishOnly": "bun run build"
     },
     "dependencies": {
+        "@badag/engine": "workspace:*",
         "@cloudflare/vite-plugin": "^2.0.0-rc.7",
         "@hono/node-server": "^2.1.11",
         "hono": "^4.13.23"

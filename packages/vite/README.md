@@ -1,6 +1,6 @@
 # @badag/vite
 
-The Vite plugin for Badag. It mounts the prebuilt [`@badag/dashboard`](../dashboard) at `/__badag` by default in the dev and preview servers.
+The Vite plugin for Badag. It mounts the prebuilt [`@badag/dashboard`](../dashboard) at `/__badag` by default and the engine API at `/__badag/api` in the dev and preview servers.
 
 ```ts
 import { badag } from "@badag/vite";
@@ -17,6 +17,12 @@ Set `prefix` to mount the dashboard somewhere else:
 badag({ prefix: "/badag" });
 ```
 
+The engine API follows the same prefix, at `${prefix}/api`:
+
+- `POST /__badag/api/echo` — example endpoint.
+- `GET /__badag/api/docs` — Scalar API reference.
+- `GET /__badag/api/openapi.json` — OpenAPI document.
+
 Run `vite dev`, open <http://localhost:5173/__badag>, and the dashboard loads as a static SPA. With a custom prefix, open that prefix instead. The dashboard uses browser history: `/__badag/activity` is a dashboard page by default, and any unmatched path under the prefix falls back to the dashboard's `index.html`.
 
 ## How it works
@@ -28,6 +34,8 @@ The dashboard is built ahead of time and copied into this package at `dist/ui`. 
 - Any other path under `prefix/` serves `index.html`.
 
 The dashboard build uses relative asset URLs; the middleware injects a `<base>` element pointing at the prefix, so one prebuilt dashboard serves any mount path.
+
+The engine API is mounted at `prefix/api` before the UI middleware, so API routes are not swallowed by the dashboard fallback. `src/api/` adapts the engine's fetch handler to Connect and serves its OpenAPI reference.
 
 The Hono app handles routing and responses; `@hono/node-server` adapts it to Vite's Connect middleware. Requests outside the UI route pass through to the host app untouched.
 
