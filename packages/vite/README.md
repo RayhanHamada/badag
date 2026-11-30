@@ -11,7 +11,7 @@ export default defineConfig({
 });
 ```
 
-Run `vite dev`, open <http://localhost:5173/__badag>, and the dashboard loads as a static SPA. The route uses browser history: `/__badag/activity` is a client route, and any unmatched path under `/__badag` falls back to the dashboard's `index.html`.
+Run `vite dev`, open <http://localhost:5173/__badag>, and the dashboard loads as a static SPA. The dashboard uses browser history: `/__badag/activity` is a dashboard page, and any unmatched path under `/__badag` falls back to the dashboard's `index.html`.
 
 ## How it works
 
@@ -21,11 +21,11 @@ The dashboard is built ahead of time and copied into this package at `dist/ui`. 
 - Files under `/__badag/assets/` are served with immutable cache headers.
 - Any other path under `/__badag/` serves `index.html`.
 
-The Hono app handles routing and responses; `@hono/node-server` adapts it to Vite's Connect middleware. Requests outside the UI route pass through untouched.
+The Hono app handles routing and responses; `@hono/node-server` adapts it to Vite's Connect middleware. Requests outside the UI route pass through to the host app untouched.
 
 The middleware is installed before Vite's HTML fallback, so it takes precedence over the host app's routes.
 
-The UI domain lives in `src/ui/`: `route.ts` owns the mount path, `app.ts` defines the Hono routes, `serve.ts` adapts Hono to Vite middleware, and `plugin.ts` wires it into the dev and preview servers. `src/index.ts` only composes the plugin.
+The dashboard-serving code lives in `src/ui/`: `route.ts` owns the UI route, `app.ts` defines the Hono routes, `serve.ts` adapts Hono to Vite middleware, and `plugin.ts` wires it into the dev and preview servers. `src/index.ts` only composes the plugin.
 
 ## Playground
 

@@ -37,7 +37,7 @@ Vite serves the app under its mount prefix: open <http://localhost:5173/__badag/
 
 `vite build` emits `dist/index.html` plus hashed assets under `dist/assets/`. Asset URLs use the `/__badag/` base, so the build expects to be served at that prefix.
 
-`@badag/vite`'s build copies `dist/` into `packages/vite/dist/ui`, and its dev and preview middleware serves that directory at `/__badag`. The router reads `import.meta.env.BASE_URL` for its basepath, so the same build works under the plugin route.
+`@badag/vite`'s build copies `dist/` into `packages/vite/dist/ui`, and its dev and preview middleware serves that directory at `/__badag`. The router reads `import.meta.env.BASE_URL` for its basepath, so the same build works under the UI route.
 
 ## Source layout
 

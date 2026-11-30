@@ -118,6 +118,16 @@ The first Badag dialect.
 
 **Self trigger**: The dialect finding for a trigger preset whose target is the DAG that contains it. The declaration is legal, but running it would start a second copy of the same graph, so no scheduler can execute it. _Avoid_: recursive trigger, trigger loop
 
+## Dashboard
+
+**Dashboard**: Badag's web interface for inspecting graphs and activity. _Avoid_: UI, admin app, console
+
+**Host app**: The Vite application that registers the Badag plugin; it owns every path outside the UI route. _Avoid_: parent app, consumer app, user app
+
+**UI route**: The single URL prefix reserved for the dashboard in a Vite host; every dashboard page sits beneath it. _Avoid_: route, dashboard route, mount path, base path
+
+**Dashboard page**: A client-side location inside the dashboard, such as overview or activity. _Avoid_: route, client route, screen
+
 ## Execution (deferred)
 
 Terms for a future runtime. No execution runtime ships in this repository yet.

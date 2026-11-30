@@ -28,7 +28,7 @@ const mountUi = (server: PreviewServer | ViteDevServer, uiDir: string) => {
 };
 
 /**
- * Wires the UI domain into Vite's dev and preview servers.
+ * Wires the dashboard into Vite's dev and preview servers.
  */
 export const uiPlugin = (uiDir: string): Plugin => ({
     name: "badag-local-ui",

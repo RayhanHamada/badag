@@ -1,7 +1,7 @@
 /**
- * UI domain entry point.
+ * Dashboard-serving entry point.
  *
- * `route.ts` owns the mount path, `app.ts` defines the Hono routes,
+ * `route.ts` owns the UI route, `app.ts` defines the Hono routes,
  * `serve.ts` adapts Hono to Vite's middleware, and `plugin.ts` wires it into
  * the dev and preview servers.
  */
