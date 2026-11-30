@@ -1,28 +1,6 @@
 # @badag/sdk
 
-The published entry point for the Airflow dialect and the shared core graph/task stack. It re-exports the Airflow authoring surface, the task layer, and the graph spec types and findings, so one install covers authoring, compilation, and validation.
-
-Airflow is the first dialect; the graph spec and implementation registry are dialect-agnostic. A future dialect can ship its own authoring surface and compile to `GraphSpec` v1. No second dialect exists yet.
-
-The core and Airflow packages are source-only and are bundled into this package at build time; neither is an external dependency of the published artifact.
-
-```ts
-import { check, createDAG, task } from "@badag/sdk";
-
-const extract = task("extract", { run: () => 42 });
-const load = task("load", { run: () => "stored" });
-
-const dag = createDAG("etl").parse`${extract} >> ${load}`;
-
-check(dag.spec()); // [] — structural and dialect findings
-
-const { spec, implementations } = dag.build();
-
-spec.nodes.map((node) => node.key); // ["extract", "load"]
-implementations.has("load"); // true
-```
-
-`build()` separates the serializable spec from build-local implementations. The SDK does not execute either channel.
+Thin Airflow authoring API for Badag. `dag` returns a logical DAG definition; it does not register tasks, validate, check, or compile.
 
 ## Install
 
@@ -30,21 +8,92 @@ implementations.has("load"); // true
 bun add @badag/sdk
 ```
 
-ESM-only, ships declaration files, includes `@standard-schema/spec` for schema typing.
+ESM-only, ships declaration files.
 
-## Surface
+## Usage
 
-| Export | From | Summary |
-| --- | --- | --- |
-| `AirflowDAG`, `createDAG`, `task`, `branch`, `sensor`, `delay`, `shortCircuit`, `trigger` | `@badag/dialect-airflow` | First dialect: authoring surface |
-| `TRIGGER_RULE_ENUM`, `DEFAULT_TRIGGER_RULE`, `AIRFLOW_FINDING_CODE`, `isAirflowKey`, `check`, `checkAirflow` | `@badag/dialect-airflow` | Policies, key convention, findings |
-| `defineNode` | `@badag/core` | A node with an optional output schema and implementation |
-| `checkSpec`, `GRAPH_FINDING_CODE`, `canonicalStringify` | `@badag/core` | Structural findings and canonical JSON |
+```ts
+import { dag, task } from "@badag/sdk";
 
-Type exports cover `GraphSpec`, `NodeDefinition`, `Implementation`, `BuiltDAG`, `TriggerRule`, and the rest of the public contracts.
+const extract = task("extract", { run: () => 42 });
+const load = task("load", { run: () => "stored" });
 
-## Build
+const etl = dag(
+    { name: "etl", description: "Extract and load the warehouse" },
+    ($) => $`${extract} >> ${load}`
+);
+```
 
-`sdk` is a Bun workspace package. `bun run build` bundles the internal packages with `tsdown`; `bun run test` checks the public surface and the authoring/build flow.
+`etl` is a frozen `DagDefinition`:
 
-The package is pre-release (`0.0.0`). It describes and validates graphs; it does not execute them or persist them. The persistence schema lives in the source-only `@badag/db-schema` package.
+```ts
+interface DagDefinition {
+    readonly name: string;
+    readonly description?: string;
+    readonly expressions: readonly AirflowExpression[];
+}
+```
+
+The definition is inert. A later compiler consumes its expressions to register tasks, validate, and compile.
+
+## API
+
+```ts
+dag(options: DagOptions, expression: DagExpression): DagDefinition
+```
+
+- `options.name` is required; `options.description` is optional.
+- `expression` receives a tagged-template function.
+- Return one expression or an array of expressions.
+
+```ts
+dag({ name: "etl" }, ($) => $`${extract} >> ${load}`);
+
+dag({ name: "etl" }, ($) => [
+    $`${source} >> ${extract}`,
+    $`${extract} >> ${load}`,
+]);
+```
+
+Each `$` call captures one expression's template segments and interpolated task definitions verbatim. It does not parse the operators or touch a builder. Malformed wiring is captured too and left for the compiler to reject.
+
+Airflow notation:
+
+- `a >> b` — `b` is downstream of `a`.
+- `a << b` — `b` is upstream of `a`.
+- `[a, b]` — a group; the compiler expands every endpoint.
+
+## Presets
+
+| Preset | Role | Config | Notes |
+| --- | --- | --- | --- |
+| `task` | compute | — | the work |
+| `branch` | router | `branches` | selects route labels |
+| `sensor` | waiter | `pokeIntervalMs` | predicate and interval |
+| `delay` | waiter | `durationMs` | fixed wait |
+| `shortCircuit` | router | `branches: ["run","skip"]` | two fixed labels |
+| `trigger` | compute | `dagId`, `waitForCompletion` | targets another DAG |
+
+Every preset accepts `description`, `config`, and `triggerRule`; `task` also accepts `output`. No preset declares an input schema: callbacks receive only their node key.
+
+## Exports
+
+| Export | Summary |
+| --- | --- |
+| `dag` | Capture DAG metadata and Airflow wiring expressions |
+| `task`, `branch`, `sensor`, `delay`, `shortCircuit`, `trigger` | Airflow authoring presets |
+| `TRIGGER_RULE_ENUM`, `DEFAULT_TRIGGER_RULE` | Activation-policy names accepted by presets |
+
+Type exports cover `DagDefinition`, `DagOptions`, `DagExpression`, `AirflowExpression`, and the preset option/config types.
+
+## Scope
+
+The SDK does not register tasks, parse expressions, validate, check findings, compile a spec, execute, or persist. Those stages live in the internal graph stack and are not exposed here yet.
+
+## Development
+
+```sh
+bun run build
+bun run test
+bun run typecheck
+```

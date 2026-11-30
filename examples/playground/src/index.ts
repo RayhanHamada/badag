@@ -1,18 +1,18 @@
-import { check } from "@badag/sdk";
-
 import { buildPricingDAG } from "./pipeline";
 
-const dag = buildPricingDAG();
-const spec = dag.spec();
-const findings = check(spec);
+const definition = buildPricingDAG();
 
-console.log("Daily pricing playground");
+console.log(`Daily pricing playground
+DAG: ${definition.name}
+Description: ${definition.description ?? "(none)"}
+Expressions: ${definition.expressions.length}`);
 
-console.log("Findings:", findings);
+for (const expression of definition.expressions) {
+    const operands = expression.operands.map((operand) =>
+        "key" in operand
+            ? operand.key
+            : `[${operand.map((node) => node.key).join(", ")}]`
+    );
 
-if (findings.length > 0) {
-    process.exitCode = 1;
-} else {
-    console.log(`\nSpec ${spec.key} @ ${spec.revision}`);
-    console.log(JSON.stringify(spec, null, 2));
+    console.log(`- ${operands.join(" -> ")}`);
 }

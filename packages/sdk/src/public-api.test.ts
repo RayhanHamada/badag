@@ -3,23 +3,14 @@ import { describe, expect, it } from "vitest";
 import * as sdk from "./index";
 
 describe("@badag/sdk", () => {
-    it("exposes the authoring and graph surface", () => {
+    it("exposes only the authoring surface", () => {
         expect(Object.keys(sdk).toSorted()).toStrictEqual(
             [
-                "AIRFLOW_FINDING_CODE",
-                "AirflowDAG",
                 "DEFAULT_TRIGGER_RULE",
-                "GRAPH_FINDING_CODE",
                 "TRIGGER_RULE_ENUM",
                 "branch",
-                "canonicalStringify",
-                "check",
-                "checkAirflow",
-                "checkSpec",
-                "createDAG",
-                "defineNode",
+                "dag",
                 "delay",
-                "isAirflowKey",
                 "sensor",
                 "shortCircuit",
                 "task",
@@ -28,20 +19,39 @@ describe("@badag/sdk", () => {
         );
     });
 
-    it("builds and validates a DAG through the SDK", () => {
-        const dag = sdk.createDAG("etl");
+    it("captures a DAG definition without building it", () => {
         const extract = sdk.task("extract", { run: () => 42 });
         const load = sdk.task("load", { run: () => "stored" });
 
-        expect(dag.parse`${extract} >> ${load}`).toBe(dag);
+        const definition = sdk.dag(
+            { description: "Nightly load", name: "etl" },
+            ($) => $`${extract} >> ${load}`
+        );
 
-        const built = dag.build();
+        expect({
+            description: definition.description,
+            name: definition.name,
+        }).toStrictEqual({ description: "Nightly load", name: "etl" });
+        expect(definition.expressions).toHaveLength(1);
 
-        expect(sdk.check(built.spec)).toStrictEqual([]);
-        expect(built.spec.nodes.map((node) => node.key)).toStrictEqual([
-            "extract",
-            "load",
+        const [expression] = definition.expressions;
+
+        expect([...expression.segments]).toStrictEqual(["", " >> ", ""]);
+        expect(expression.operands).toStrictEqual([extract, load]);
+        expect("spec" in definition || "build" in definition).toBeFalsy();
+    });
+
+    it("captures multiple expressions and omits an absent description", () => {
+        const extract = sdk.task("extract", { run: () => 42 });
+        const load = sdk.task("load", { run: () => "stored" });
+        const publish = sdk.task("publish", { run: () => "published" });
+
+        const definition = sdk.dag({ name: "etl" }, ($) => [
+            $`${extract} >> ${load}`,
+            $`${load} >> ${publish}`,
         ]);
-        expect(built.implementations.has("load")).toBeTruthy();
+
+        expect(definition.expressions).toHaveLength(2);
+        expect("description" in definition).toBeFalsy();
     });
 });
