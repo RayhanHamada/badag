@@ -14,7 +14,7 @@ Single-context: one `GLOSSARY.md` at the repo root plus `docs/adr/`. See `docs/a
 
 ## Vite+
 
-Vite+ (`vp`) is the unified toolchain. Built-ins run in the current package (`vp dev`, `vp build`, `vp test`, `vp pack`, `vp check`). Run workspace scripts from the root with `bun run` (for example `bun run build` starts Turborepo).
+Vite+ (`vp`) is the unified toolchain. Built-ins run in the current package (`vp dev`, `vp build`, `vp test`, `vp pack`, `vp check`). Run workspace scripts from the root with `bun run` (for example `bun run build` runs the Vite Task graph recursively).
 
 ## Cloudflare
 

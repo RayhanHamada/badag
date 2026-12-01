@@ -14,7 +14,6 @@ permissions:
     contents: read
 
 env:
-    TURBO_TELEMETRY_DISABLED: "1"
     DO_NOT_TRACK: "1"
 
 jobs:
@@ -22,12 +21,6 @@ jobs:
         name: Format, test, build
         runs-on: ubuntu-latest
         timeout-minutes: 30
-        env:
-            # Optional: set a TURBO_TOKEN secret and TURBO_TEAM repository variable
-            # to use Turborepo Remote Cache. When unset, only the local .turbo
-            # cache restored by actions/cache below is used.
-            TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-            TURBO_TEAM: ${{ vars.TURBO_TEAM }}
         steps:
             - name: Check out code
               uses: actions/checkout@v6
@@ -41,15 +34,6 @@ jobs:
                   path: ~/.bun/install/cache
                   key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
                   restore-keys: bun-${{ runner.os }}-
-
-            - name: Cache Turborepo
-              uses: actions/cache@v6
-              with:
-                  path: .turbo
-                  key: turbo-${{ runner.os }}-web-${{ github.sha }}
-                  restore-keys: |
-                      turbo-${{ runner.os }}-web-
-                      turbo-${{ runner.os }}-
 
             - name: Install dependencies
               run: bun install --frozen-lockfile

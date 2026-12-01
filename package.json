@@ -8,19 +8,17 @@
     ],
     "type": "module",
     "scripts": {
-        "build": "turbo run build",
-        "build:watch": "turbo watch build",
+        "build": "vp run --cache -r build",
         "test": "vp test run",
-        "typecheck": "turbo run typecheck",
+        "typecheck": "vp run --cache -r typecheck",
         "check": "vp check",
-        "prepare": "vp config",
-        "fix": "vp check --fix"
+        "fix": "vp check --fix",
+        "prepare": "vp config"
     },
     "devDependencies": {
         "@shadcn/lint": "^0.2.5",
         "@types/bun": "^1.4.4",
         "tsrs": "^7.1.0-beta.tsrs7",
-        "turbo": "^2.11.13",
         "ultracite": "^8.3.1",
         "vite": "catalog:",
         "vite-plus": "catalog:"
