@@ -42,7 +42,7 @@ export function createFetchHandler(
                         errorStatusMap,
                         base: {
                             info: {
-                                title: "Badag Engine API",
+                                title: "Badag API",
                                 version: "0.0.0",
                             },
                             servers: [{ url: apiPrefix }],

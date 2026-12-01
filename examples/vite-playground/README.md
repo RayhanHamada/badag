@@ -1,6 +1,6 @@
 # @badag/vite-playground
 
-Runnable Vite app that loads [`@badag/vite`](../../packages/vite) from the workspace with a custom `/__badag` prefix. Vite serves the playground page at `/`, and the plugin middleware serves the dashboard at `/__badag` plus the engine API at `/__badag/api`.
+Runnable Vite app that loads [`@badag/vite`](../../packages/vite) from the workspace with a custom `/__badag` prefix. Vite serves the playground page at `/`, and the plugin middleware serves the dashboard at `/__badag` plus the Badag API at `/__badag/api`.
 
 ## Run
 

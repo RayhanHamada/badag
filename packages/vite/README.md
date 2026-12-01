@@ -1,6 +1,6 @@
 # @badag/vite
 
-The Vite plugin for Badag. It mounts the prebuilt [`@badag/dashboard`](../dashboard) at `/` by default and the engine API at `/api` in the dev and preview servers.
+The Vite plugin for Badag. It mounts the prebuilt [`@badag/dashboard`](../dashboard) at `/` by default and the Badag API at `/api` in the dev and preview servers.
 
 ```ts
 import { badag } from "@badag/vite";
@@ -17,7 +17,7 @@ Set `prefix` to mount the dashboard somewhere else:
 badag({ prefix: "/badag" });
 ```
 
-The engine API follows the same prefix, at `${prefix}/api`. With the defaults:
+The Badag API follows the same prefix, at `${prefix}/api`. With the defaults:
 
 - `POST /api/echo` — example endpoint.
 - `GET /api/docs` — Scalar API reference.
@@ -35,7 +35,7 @@ The dashboard is built ahead of time and copied into this package at `dist/ui`. 
 
 The dashboard build uses relative asset URLs; the UI handler injects a `<base>` element pointing at the prefix, so one prebuilt dashboard serves any mount path.
 
-The engine API is mounted at `prefix/api` before the UI middleware, so API routes are not swallowed by the dashboard fallback. `src/api/` adapts the engine's fetch handler to Connect and serves its OpenAPI reference.
+The Badag API is mounted at `prefix/api` before the UI middleware, so API routes are not swallowed by the dashboard fallback. `src/api/` defines the oRPC contracts and routes, then adapts its fetch handler to Connect and serves the OpenAPI reference.
 
 The two plugins share one `PluginContext` instance from `src/context.ts`; it carries the mount prefix and the dashboard directory. `badag()` constructs it once and passes the same instance to both plugins, so they receive the same configuration without module-level state.
 

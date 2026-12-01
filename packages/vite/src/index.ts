@@ -35,7 +35,7 @@ const normalizePrefix = (prefix: string): string => {
 /**
  * Badag's Vite plugin.
  *
- * Mounts the prebuilt dashboard and engine API in dev and preview.
+ * Mounts the prebuilt dashboard and Badag API in dev and preview.
  */
 export function badag(options: BadagOptions = {}): Plugin[] {
     const prefix = normalizePrefix(options.prefix ?? DEFAULT_PREFIX);

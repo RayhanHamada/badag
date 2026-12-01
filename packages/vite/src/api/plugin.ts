@@ -1,12 +1,12 @@
-import { createFetchHandler } from "@badag/engine";
 import type { Plugin } from "vite";
 
 import type { PluginContext } from "../context";
 import { mountMiddleware } from "../mount";
+import { createFetchHandler } from "./fetch";
 import { createApiMiddleware } from "./serve";
 
 /**
- * Mounts the Badag engine API in Vite's dev and preview servers.
+ * Mounts the Badag API in Vite's dev and preview servers.
  */
 export const apiPlugin = (ctx: PluginContext): Plugin => {
     const apiPrefix = ctx.prefix === "/" ? "/api" : `${ctx.prefix}/api`;
