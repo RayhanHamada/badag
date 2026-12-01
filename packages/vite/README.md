@@ -27,21 +27,23 @@ Run `vite dev`, open <http://localhost:5173/>, and the dashboard loads as a stat
 
 ## How it works
 
-The dashboard is built ahead of time and copied into this package at `dist/ui`. The plugin's [Hono](https://hono.dev/) app serves that directory for both `configureServer` and `configurePreviewServer`:
+The dashboard is built ahead of time and copied into this package at `dist/ui`. The plugin serves that directory through oRPC's Node adapter with [`StaticFileHandlerPlugin`](https://orpc.dev/docs/plugins/static-file) for both `configureServer` and `configurePreviewServer`:
 
 - The configured `prefix` and `prefix/` serve the dashboard entry.
 - Files under `prefix/assets/` are served with immutable cache headers.
-- Any other path under `prefix/` serves `index.html`.
+- Extensionless paths under `prefix/` serve `index.html`; missing files return `404`.
 
-The dashboard build uses relative asset URLs; the middleware injects a `<base>` element pointing at the prefix, so one prebuilt dashboard serves any mount path.
+The dashboard build uses relative asset URLs; the UI handler injects a `<base>` element pointing at the prefix, so one prebuilt dashboard serves any mount path.
 
 The engine API is mounted at `prefix/api` before the UI middleware, so API routes are not swallowed by the dashboard fallback. `src/api/` adapts the engine's fetch handler to Connect and serves its OpenAPI reference.
 
-The Hono app handles routing and responses; `@hono/node-server` adapts it to Vite's Connect middleware. Requests outside the UI route pass through to the host app untouched.
+The two plugins share one `PluginContext` instance from `src/context.ts`; it carries the mount prefix and the dashboard directory. `badag()` constructs it once and passes the same instance to both plugins, so they receive the same configuration without module-level state.
+
+The UI handler is an oRPC `RPCHandler` with an empty router; a routing interceptor handles the SPA entry, base injection, and cache policy, while the static plugin serves files. The API adapter uses `@hono/node-server`. Requests outside the UI route pass through to the host app untouched.
 
 The middleware is installed before Vite's HTML fallback, so it takes precedence over the host app's routes.
 
-The dashboard-serving code lives in `src/ui/`: `route.ts` owns the UI route, `app.ts` defines the Hono routes, `serve.ts` adapts Hono to Vite middleware, and `plugin.ts` wires it into the dev and preview servers. `src/index.ts` only composes the plugin.
+The dashboard-serving code lives in `src/ui/`: `route.ts` owns the UI route, `handler.ts` builds the oRPC handler, `serve.ts` adapts it to Vite middleware, and `plugin.ts` wires it into the dev and preview servers. `src/index.ts` only composes the plugin.
 
 ## Playground
 

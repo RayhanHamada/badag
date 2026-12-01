@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 
 import { apiPlugin } from "./api/plugin";
+import { PluginContext } from "./context";
 import { uiPlugin } from "./ui";
 import { DEFAULT_PREFIX } from "./ui/route";
 
@@ -38,9 +39,13 @@ const normalizePrefix = (prefix: string): string => {
  */
 export function badag(options: BadagOptions = {}): Plugin[] {
     const prefix = normalizePrefix(options.prefix ?? DEFAULT_PREFIX);
-    const apiPrefix = prefix === "/" ? "/api" : `${prefix}/api`;
+
+    const ctx = new PluginContext({
+        prefix,
+        uiDir: UI_DIR,
+    });
 
     // The API owns its subtree; the UI fallback owns everything else under
     // the prefix, so the API middleware must be registered first.
-    return [apiPlugin(apiPrefix), uiPlugin(UI_DIR, prefix)];
+    return [apiPlugin(ctx), uiPlugin(ctx)];
 }

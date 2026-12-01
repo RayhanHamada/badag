@@ -1,10 +1,9 @@
-import { getRequestListener } from "@hono/node-server";
 import type { Connect } from "vite";
 
-import { createUiApp } from "./app";
+import { createUiHandler } from "./handler";
 
 /**
- * Serves the Hono UI app from `uiDir` at `prefix`.
+ * Serves the prebuilt dashboard from `uiDir` at `prefix`.
  *
  * Requests outside the UI route and non-GET/HEAD requests pass through to the
  * next Vite middleware.
@@ -13,10 +12,12 @@ export const createUiMiddleware = (
     uiDir: string,
     prefix: string
 ): Connect.NextHandleFunction => {
-    const app = createUiApp(uiDir, prefix);
-    const listener = getRequestListener((request) => app.fetch(request));
+    const handler = createUiHandler(uiDir, prefix);
 
-    return (request, response, next) => {
+    // SAFETY: Badag normalizes the mount prefix to start with "/".
+    const httpPrefix = prefix as `/${string}`;
+
+    return async (request, response, next) => {
         if (request.method !== "GET" && request.method !== "HEAD") {
             return next();
         }
@@ -31,6 +32,32 @@ export const createUiMiddleware = (
             return next();
         }
 
-        void listener(request, response);
+        try {
+            const { matched } = await handler.handle(request, response, {
+                context: {},
+                prefix: httpPrefix,
+            });
+
+            if (matched) {
+                return;
+            }
+
+            response.statusCode = 404;
+            response.setHeader("cache-control", "no-cache");
+            response.setHeader("content-type", "text/plain; charset=utf-8");
+            response.end("Not Found");
+        } catch (error) {
+            console.error("[badag] UI request failed", error);
+
+            if (response.headersSent) {
+                response.end();
+
+                return;
+            }
+
+            response.statusCode = 500;
+            response.setHeader("content-type", "text/plain; charset=utf-8");
+            response.end("Internal Server Error");
+        }
     };
 };

@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import type { UserConfig } from "vite";
 
 const config: UserConfig = defineConfig({
-    plugins: [badag({ prefix: "/__badag" })],
+    plugins: [badag()],
 });
 
 export default config;

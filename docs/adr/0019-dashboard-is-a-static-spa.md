@@ -13,6 +13,7 @@ The dashboard previously ran as a TanStack Start app with SSR and Nitro. Exposin
 - Build the dashboard as a static SPA: `index.html` plus hashed assets.
 - Copy that build into `@badag/vite`'s `dist/ui`.
 - Serve it from the plugin at a configurable UI route, with an SPA fallback for dashboard pages.
+- Serve static files with oRPC's Node static-file plugin; use a routing interceptor for the SPA entry, base injection, and cache policy.
 - Leave every host path outside the UI route untouched.
 - Do not ship an SSR or Nitro server for the dashboard.
 
@@ -21,7 +22,7 @@ The dashboard previously ran as a TanStack Start app with SSR and Nitro. Exposin
 - The plugin package carries the dashboard build; the dashboard must build before the plugin.
 - Dashboard pages have no server rendering and no server-only data access.
 - The UI route is reserved; the host must not own paths beneath it.
-- Hono is the current adapter for static files and fallback. It can be replaced without changing the dashboard contract.
+- The plugin uses oRPC's Node adapter and static-file plugin; the UI route's adapter can change without changing the dashboard contract.
 
 ## Considered options
 
