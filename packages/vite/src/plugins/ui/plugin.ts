@@ -1,7 +1,7 @@
 import type { Plugin } from "vite";
 
-import type { PluginContext } from "../context";
-import { mountMiddleware } from "../mount";
+import type { PluginContext } from "../../context";
+import { mountMiddleware } from "../../mount";
 import { createUiMiddleware } from "./serve";
 
 /**

@@ -3,10 +3,10 @@ import { fileURLToPath } from "node:url";
 
 import type { Plugin } from "vite";
 
-import { apiPlugin } from "./api/plugin";
 import { PluginContext } from "./context";
-import { uiPlugin } from "./ui";
-import { DEFAULT_PREFIX } from "./ui/route";
+import { apiPlugin } from "./plugins/api/plugin";
+import { uiPlugin } from "./plugins/ui";
+import { DEFAULT_PREFIX } from "./plugins/ui/route";
 
 // Works from both src/index.ts and the bundled dist/index.mjs: both resolve
 // to <package>/dist/ui.

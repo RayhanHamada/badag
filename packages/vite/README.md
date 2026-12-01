@@ -35,7 +35,7 @@ The dashboard is built ahead of time and copied into this package at `dist/ui`. 
 
 The dashboard build uses relative asset URLs; the UI handler injects a `<base>` element pointing at the prefix, so one prebuilt dashboard serves any mount path.
 
-The Badag API is mounted at `prefix/api` before the UI middleware, so API routes are not swallowed by the dashboard fallback. `src/api/` defines the oRPC contracts and routes, then adapts its fetch handler to Connect and serves the OpenAPI reference.
+The Badag API is mounted at `prefix/api` before the UI middleware, so API routes are not swallowed by the dashboard fallback. `src/plugins/api/` defines the oRPC contracts and routes, then adapts its fetch handler to Connect and serves the OpenAPI reference.
 
 The two plugins share one `PluginContext` instance from `src/context.ts`; it carries the mount prefix and the dashboard directory. `badag()` constructs it once and passes the same instance to both plugins, so they receive the same configuration without module-level state.
 
@@ -43,7 +43,7 @@ The UI handler is an oRPC `RPCHandler` with an empty router; a routing intercept
 
 The middleware is installed before Vite's HTML fallback, so it takes precedence over the host app's routes.
 
-The dashboard-serving code lives in `src/ui/`: `route.ts` owns the UI route, `handler.ts` builds the oRPC handler, `serve.ts` adapts it to Vite middleware, and `plugin.ts` wires it into the dev and preview servers. `src/index.ts` only composes the plugin.
+The dashboard-serving code lives in `src/plugins/ui/`: `route.ts` owns the UI route, `handler.ts` builds the oRPC handler, `serve.ts` adapts it to Vite middleware, and `plugin.ts` wires it into the dev and preview servers. `src/index.ts` only composes the plugin.
 
 ## Playground
 
