@@ -39,7 +39,7 @@
         "valibot": "^1.5.0"
     },
     "devDependencies": {
-        "@badag/dashboard": "workspace:*",
+        "@badag/local-dashboard": "workspace:*",
         "@types/node": "^26.6.11",
         "bumpp": "^12.3.0",
         "tsdown": "^0.23.7",

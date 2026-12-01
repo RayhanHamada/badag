@@ -1,6 +1,6 @@
 # @badag/vite
 
-The Vite plugin for Badag. It mounts the prebuilt [`@badag/dashboard`](../dashboard) at `/` by default and the Badag API at `/api` in the dev and preview servers.
+The Vite plugin for Badag. It mounts the prebuilt [`@badag/local-dashboard`](../local-dashboard) at `/` by default and the Badag API at `/api` in the dev and preview servers.
 
 ```ts
 import { badag } from "@badag/vite";
@@ -59,4 +59,4 @@ bun add -d @badag/vite
 
 ## Build
 
-`@badag/vite` is a Bun workspace package bundled with `tsdown`. `bun run build` runs `tsdown`, then copies `packages/dashboard/dist` into `dist/ui`. In the workspace, Turbo builds the dashboard first; standalone in `packages/vite`, run the dashboard build before the plugin build. `bun run typecheck` checks the source.
+`@badag/vite` is a Bun workspace package bundled with `tsdown`. `bun run build` runs `tsdown`, then copies `packages/local-dashboard/dist` into `dist/ui`. In the workspace, Turbo builds the dashboard first; standalone in `packages/vite`, run the dashboard build before the plugin build. `bun run typecheck` checks the source.

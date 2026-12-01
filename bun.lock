@@ -43,8 +43,28 @@
         "vitest": "^5.0.5",
       },
     },
-    "packages/dashboard": {
-      "name": "@badag/dashboard",
+    "packages/db-schema": {
+      "name": "@badag/db-schema",
+      "devDependencies": {
+        "tsrs": "^7.1.0-beta.tsrs6",
+      },
+      "peerDependencies": {
+        "drizzle-orm": "^0.45.4",
+      },
+    },
+    "packages/dialect-airflow": {
+      "name": "@badag/dialect-airflow",
+      "dependencies": {
+        "@badag/core": "workspace:*",
+        "@standard-schema/spec": "^1.1.0",
+      },
+      "devDependencies": {
+        "tsrs": "^7.1.0-beta.tsrs6",
+        "vitest": "^5.1.2",
+      },
+    },
+    "packages/local-dashboard": {
+      "name": "@badag/local-dashboard",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@fontsource-variable/geist": "^5.3.0",
@@ -83,26 +103,6 @@
         "vite": "^8.4.0",
       },
     },
-    "packages/db-schema": {
-      "name": "@badag/db-schema",
-      "devDependencies": {
-        "tsrs": "^7.1.0-beta.tsrs6",
-      },
-      "peerDependencies": {
-        "drizzle-orm": "^0.45.4",
-      },
-    },
-    "packages/dialect-airflow": {
-      "name": "@badag/dialect-airflow",
-      "dependencies": {
-        "@badag/core": "workspace:*",
-        "@standard-schema/spec": "^1.1.0",
-      },
-      "devDependencies": {
-        "tsrs": "^7.1.0-beta.tsrs6",
-        "vitest": "^5.1.2",
-      },
-    },
     "packages/sdk": {
       "name": "@badag/sdk",
       "version": "0.0.0",
@@ -130,7 +130,7 @@
         "valibot": "^1.5.0",
       },
       "devDependencies": {
-        "@badag/dashboard": "workspace:*",
+        "@badag/local-dashboard": "workspace:*",
         "@types/node": "^26.6.11",
         "bumpp": "^12.3.0",
         "tsdown": "^0.23.7",
@@ -203,11 +203,11 @@
 
     "@badag/core": ["@badag/core@workspace:packages/core"],
 
-    "@badag/dashboard": ["@badag/dashboard@workspace:packages/dashboard"],
-
     "@badag/db-schema": ["@badag/db-schema@workspace:packages/db-schema"],
 
     "@badag/dialect-airflow": ["@badag/dialect-airflow@workspace:packages/dialect-airflow"],
+
+    "@badag/local-dashboard": ["@badag/local-dashboard@workspace:packages/local-dashboard"],
 
     "@badag/playground": ["@badag/playground@workspace:examples/playground"],
 

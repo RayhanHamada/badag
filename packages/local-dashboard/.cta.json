@@ -1,6 +1,6 @@
 {
     "bundler": "vite",
-    "projectName": "dashboard",
+    "projectName": "local-dashboard",
     "mode": "file-router",
     "typescript": true,
     "packageManager": "bun",

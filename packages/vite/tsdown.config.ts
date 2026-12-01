@@ -10,7 +10,7 @@ const config: UserConfig = defineConfig({
     exports: true,
     hooks: {
         async "build:done"() {
-            const source = "node_modules/@badag/dashboard/dist";
+            const source = "node_modules/@badag/local-dashboard/dist";
             const target = "dist/ui";
 
             await rm(target, { force: true, recursive: true });
