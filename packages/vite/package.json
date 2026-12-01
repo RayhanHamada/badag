@@ -21,8 +21,8 @@
         "./package.json": "./package.json"
     },
     "scripts": {
-        "build": "tsdown",
-        "dev": "tsdown --watch",
+        "build": "vp pack",
+        "dev": "vp pack --watch",
         "typecheck": "tsrs --noEmit --fast",
         "release": "bumpp",
         "prepublishOnly": "bun run build"
@@ -43,9 +43,8 @@
         "@badag/local-dashboard": "workspace:*",
         "@types/node": "^26.6.11",
         "bumpp": "^12.3.0",
-        "tsdown": "^0.23.7",
         "tsrs": "^7.1.0-beta.tsrs6",
-        "vite": "^8.4.0"
+        "vite": "catalog:"
     },
     "peerDependencies": {
         "vite": "^8.4.0"

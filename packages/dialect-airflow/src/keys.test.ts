@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { AIRFLOW_KEY_MAX_LENGTH, assertAirflowKey, isAirflowKey } from "./keys";
 

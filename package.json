@@ -10,21 +10,27 @@
     "scripts": {
         "build": "turbo run build",
         "build:watch": "turbo watch build",
-        "test": "turbo run test",
+        "test": "vp test run",
         "typecheck": "turbo run typecheck",
-        "check": "ultracite check",
-        "fix": "ultracite fix",
-        "prepare": "lefthook install"
+        "check": "vp check",
+        "prepare": "vp config",
+        "fix": "vp check --fix"
     },
     "devDependencies": {
         "@shadcn/lint": "^0.2.5",
         "@types/bun": "^1.4.4",
-        "lefthook": "^2.2.2",
-        "oxfmt": "^0.80.0",
-        "oxlint": "^1.95.0",
-        "tsrs": "^7.1.0-beta.tsrs6",
+        "tsrs": "^7.1.0-beta.tsrs7",
         "turbo": "^2.11.13",
-        "ultracite": "^8.3.1"
+        "ultracite": "^8.3.1",
+        "vite": "catalog:",
+        "vite-plus": "catalog:"
     },
-    "packageManager": "bun@1.4.4"
+    "overrides": {
+        "vite": "catalog:"
+    },
+    "packageManager": "bun@1.4.4",
+    "catalog": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+        "vite-plus": "1.8.0"
+    }
 }

@@ -1,6 +1,6 @@
 import { createGraph as createRawGraph } from "@badag/core";
 import type { GraphEdge, GraphNodeInput, GraphSpec } from "@badag/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { AIRFLOW_FINDING_CODE, check, checkAirflow } from "./check";
 import { createDAG } from "./dag";

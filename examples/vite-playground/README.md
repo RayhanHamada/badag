@@ -1,6 +1,6 @@
 # @badag/vite-playground
 
-Runnable Vite app that loads [`@badag/vite`](../../packages/vite) from the workspace with a custom `/__badag` prefix. Vite serves the playground page at `/`, and the plugin middleware serves the dashboard at `/__badag` plus the Badag API at `/__badag/api`.
+Runnable Vite app that loads [`@badag/vite`](../../packages/vite) from the workspace and uses its default mount prefix. Vite+ serves the dashboard at `/` and the Badag API at `/api`.
 
 ## Run
 
@@ -8,26 +8,23 @@ From the repository root:
 
 ```sh
 bun install
-bun run --cwd examples/vite-playground build:plugin
+bun run build
 bun run --cwd examples/vite-playground dev
 ```
 
-`build:plugin` builds the dashboard and the plugin package once; the dev script is plain `vite dev`. Open <http://127.0.0.1:5173/> for the playground page, <http://127.0.0.1:5173/__badag> for the dashboard, and <http://127.0.0.1:5173/__badag/api/docs> for the API reference.
+`bun run build` builds the dashboard and the plugin package once; the dev script runs `vp dev`. Open <http://127.0.0.1:5173/> for the dashboard and <http://127.0.0.1:5173/api/docs> for the API reference.
 
-You can also run Vite directly in this directory after the plugin build:
+Change the port from the example directory:
 
 ```sh
 cd examples/vite-playground
-bunx vite dev
+bun run dev -- --port 5174
 ```
-
-Use `bunx vite dev --port 5174` to change the port.
 
 ## Files
 
-- `vite.config.ts` — registers `badag({ prefix: "/__badag" })` from the workspace package.
-- `src/main.ts` — client entry rendered in `index.html`.
-- `src/dags/pricing.ts` — example DAG; on `vite dev` the plugin bundles it into `.badag` and logs the definition it exports.
+- `vite.config.ts` — registers `badag()` and sets the DAG entry input.
+- `src/dags/pricing.ts` — example DAG; on `vp dev` the plugin bundles it into `.badag` and logs the definition it exports.
 
 ## Build
 
@@ -35,4 +32,4 @@ Use `bunx vite dev --port 5174` to change the port.
 bun run --cwd examples/vite-playground build
 ```
 
-Emits the playground's static client bundle to `dist/`.
+Emits the bundled DAG entries to `dist/assets/`.

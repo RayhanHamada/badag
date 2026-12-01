@@ -3,15 +3,15 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "vite dev",
-        "build": "vite build",
-        "preview": "vite preview",
+        "dev": "vp dev",
+        "build": "vp build",
+        "preview": "vp preview",
         "typecheck": "tsrs --noEmit --fast"
     },
     "devDependencies": {
         "@badag/sdk": "workspace:*",
         "@badag/vite": "workspace:*",
         "tsrs": "^7.1.0-beta.tsrs6",
-        "vite": "^8.4.0"
+        "vite": "catalog:"
     }
 }

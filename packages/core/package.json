@@ -6,14 +6,12 @@
         ".": "./src/index.ts"
     },
     "scripts": {
-        "test": "vitest run",
         "typecheck": "tsrs --noEmit --fast"
     },
     "dependencies": {
         "@standard-schema/spec": "^1.1.0"
     },
     "devDependencies": {
-        "tsrs": "^7.1.0-beta.tsrs6",
-        "vitest": "^5.0.5"
+        "tsrs": "^7.1.0-beta.tsrs6"
     }
 }
