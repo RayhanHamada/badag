@@ -1,12 +1,11 @@
 import { cp, rm } from "node:fs/promises";
 
 import { defineConfig } from "tsdown";
-import type { UserConfig } from "tsdown";
 
-const config: UserConfig = defineConfig({
+export default defineConfig({
     entry: ["src/index.ts"],
     format: ["esm"],
-    dts: true,
+    dts: { generator: "oxc" },
     exports: true,
     hooks: {
         async "build:done"() {
@@ -18,5 +17,3 @@ const config: UserConfig = defineConfig({
         },
     },
 });
-
-export default config;
