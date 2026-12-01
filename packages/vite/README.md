@@ -43,11 +43,49 @@ The UI handler is an oRPC `RPCHandler` with an empty router; a routing intercept
 
 The middleware is installed before Vite's HTML fallback, so it takes precedence over the host app's routes.
 
-The dashboard-serving code lives in `src/plugins/ui/`: `route.ts` owns the UI route, `handler.ts` builds the oRPC handler, `serve.ts` adapts it to Vite middleware, and `plugin.ts` wires it into the dev and preview servers. `src/index.ts` only composes the plugin.
+The dashboard-serving code lives in `src/plugins/ui/`: `route.ts` owns the UI route, `handler.ts` builds the oRPC handler, `serve.ts` adapts it to Vite middleware, and `plugin.ts` wires it into the dev and preview servers. `src/index.ts` only composes the plugins.
+
+## DAG discovery
+
+In `vite dev`, the plugin bundles the DAG entries with Vite's build API, writes the bundle to `.badag`, and evaluates each entry chunk to record the definitions it exports.
+
+Entries come from the Vite config's `input` field, either at the top level or on the `ssr` environment. Each string, array element, or object value is a glob resolved against the project root. When `input` is unset or empty, the plugin scans `src/dags/*.{ts,js}`:
+
+```ts
+export default defineConfig({
+    environments: {
+        ssr: { input: "src/dags/*.{ts,js}" },
+    },
+    plugins: [badag()],
+});
+```
+
+Glob expansion uses `node:fs`'s `globSync`, so braces, `*`, and `**` work.
+
+A DAG module must export its definitions as values, not factories:
+
+```ts
+// src/dags/pricing.ts
+import { dag, task } from "@badag/sdk";
+
+const extract = task("extract", { run: () => 42 });
+const load = task("load", { run: () => "stored" });
+
+export const pricing = dag(
+    { name: "pricing" },
+    ($) => $`${extract} >> ${load}`
+);
+```
+
+Any exported value shaped like a `DagDefinition` (`name` string plus `expressions` array) is collected; other exports are ignored. Evaluation goes through Vite, so TypeScript, path aliases, and workspace imports resolve exactly as they do for the rest of the host app.
+
+The bundle is built with `preserveEntrySignatures: "strict"`, so every entry chunk keeps the exports its source declares instead of being tree-shaken as an application entry. Each build empties `.badag`, so it always holds the current bundle.
+
+The bundle is built and evaluated at server startup. HMR drives the rest: when an entry or a module inlined into the bundle changes, the plugin rebuilds the bundle, evaluates the new chunks, and reports the new definitions. A `create` or `delete` rescan the input patterns so new entries are bundled and removed ones are dropped. A module that fails to bundle or evaluate is logged while the previous definitions stay usable. Each build logs the bundle directory and the DAG names it found, and the definitions are published on `PluginContext.dags` for the other Badag plugins.
 
 ## Playground
 
-[`examples/vite-playground`](../../examples/vite-playground) is a runnable Vite app that registers the plugin with an explicit `/__badag` prefix, serves a playground page at `/`, and mounts this dashboard under that prefix. See its [README](../../examples/vite-playground/README.md).
+[`examples/vite-playground`](../../examples/vite-playground) is a runnable Vite app that registers the plugin with an explicit `/__badag` prefix, serves a playground page at `/`, mounts this dashboard under that prefix, and keeps one example DAG in `src/dags`. See its [README](../../examples/vite-playground/README.md).
 
 ## Install
 

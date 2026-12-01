@@ -5,6 +5,7 @@ import type { Plugin } from "vite";
 
 import { PluginContext } from "./context";
 import { apiPlugin } from "./plugins/api/plugin";
+import { dagsPlugin } from "./plugins/dags/plugin";
 import { uiPlugin } from "./plugins/ui";
 import { DEFAULT_PREFIX } from "./plugins/ui/route";
 
@@ -33,9 +34,10 @@ const normalizePrefix = (prefix: string): string => {
 };
 
 /**
- * Badag's Vite plugin.
+ * Badag's Vite plugin set.
  *
- * Mounts the prebuilt dashboard and Badag API in dev and preview.
+ * Discovers DAG definitions under `src/dags`, and mounts the prebuilt
+ * dashboard and Badag API in dev and preview.
  */
 export function badag(options: BadagOptions = {}): Plugin[] {
     const prefix = normalizePrefix(options.prefix ?? DEFAULT_PREFIX);
@@ -46,6 +48,7 @@ export function badag(options: BadagOptions = {}): Plugin[] {
     });
 
     // The API owns its subtree; the UI fallback owns everything else under
-    // the prefix, so the API middleware must be registered first.
-    return [apiPlugin(ctx), uiPlugin(ctx)];
+    // the prefix, so the API middleware must be registered first. The DAG
+    // plugin mounts nothing; it only evaluates host modules in dev.
+    return [dagsPlugin(ctx), apiPlugin(ctx), uiPlugin(ctx)];
 }

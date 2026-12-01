@@ -12,7 +12,6 @@
         "noUnusedParameters": true,
         "noEmit": true,
         "declaration": true,
-        "isolatedDeclarations": true,
         "esModuleInterop": true,
         "isolatedModules": true,
         "verbatimModuleSyntax": true,

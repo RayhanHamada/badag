@@ -27,6 +27,7 @@ Use `bunx vite dev --port 5174` to change the port.
 
 - `vite.config.ts` — registers `badag({ prefix: "/__badag" })` from the workspace package.
 - `src/main.ts` — client entry rendered in `index.html`.
+- `src/dags/pricing.ts` — example DAG; on `vite dev` the plugin bundles it into `.badag` and logs the definition it exports.
 
 ## Build
 
