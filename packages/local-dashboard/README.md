@@ -1,4 +1,4 @@
-# @badag/dashboard
+# @badag/local-dashboard
 
 The Badag web app: a static TanStack Router (React 19) single-page app built with Vite and Tailwind CSS. The package is private; [`@badag/vite`](../vite) copies the production build into its own `dist/ui` and serves it at `/__badag`.
 
@@ -19,7 +19,7 @@ bun install
 Start the app:
 
 ```sh
-bun run --cwd packages/dashboard dev
+bun run --cwd packages/local-dashboard dev
 ```
 
 Vite serves the app under its mount prefix: open <http://localhost:5173/__badag/>. The overview is the root route and activity lives at `/__badag/activity`.

@@ -1,9 +1,9 @@
+import { globSync } from "node:fs";
+
 import { badag } from "@badag/vite";
 import { defineConfig } from "vite";
-import type { UserConfig } from "vite";
 
-const config: UserConfig = defineConfig({
+export default defineConfig(async () => ({
+    input: globSync("src/dags/*.ts"),
     plugins: [badag()],
-});
-
-export default config;
+}));
