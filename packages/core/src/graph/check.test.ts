@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { checkSpec, GRAPH_FINDING_CODE } from "./check";
 import type { GraphCheckInput } from "./check";

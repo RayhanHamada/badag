@@ -97,4 +97,4 @@ bun add -d @badag/vite
 
 ## Build
 
-`@badag/vite` is a Bun workspace package bundled with `tsdown`. `bun run build` runs `tsdown`, then copies `packages/local-dashboard/dist` into `dist/ui`. In the workspace, Turbo builds the dashboard first; standalone in `packages/vite`, run the dashboard build before the plugin build. `bun run typecheck` checks the source.
+`@badag/vite` is a Bun workspace package bundled with Vite+ (`vp pack`). `bun run build` runs the build scripts through Vite Task, then a build hook copies `packages/local-dashboard/dist` into `dist/ui`. In the workspace, `bun run build` at the root builds the dashboard first; standalone in `packages/vite`, run the dashboard build before the plugin build. `bun run typecheck` checks the source.

@@ -6,9 +6,9 @@
         "#/*": "./src/*"
     },
     "scripts": {
-        "dev": "vite dev",
-        "build": "vite build",
-        "preview": "vite preview",
+        "dev": "vp dev",
+        "build": "vp build",
+        "preview": "vp preview",
         "typecheck": "tsrs --noEmit --fast"
     },
     "dependencies": {
@@ -46,14 +46,6 @@
         "@types/react-dom": "^19.2.0",
         "@vitejs/plugin-react": "^6.3.0",
         "tsrs": "^7.1.0-beta.tsrs6",
-        "vite": "^8.4.0"
-    },
-    "pnpm": {
-        "onlyBuiltDependencies": [
-            "esbuild",
-            "lightningcss",
-            "sharp",
-            "workerd"
-        ]
+        "vite": "catalog:"
     }
 }

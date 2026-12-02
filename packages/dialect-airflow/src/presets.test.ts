@@ -1,6 +1,6 @@
 import type { Implementation, MaybePromise, NodeContext } from "@badag/core";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 
 import { createDAG } from "./dag";
 import { branch, delay, sensor, shortCircuit, task, trigger } from "./presets";

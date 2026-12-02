@@ -12,6 +12,10 @@ The five canonical triage roles, each label string equal to its role name (`need
 
 Single-context: one `GLOSSARY.md` at the repo root plus `docs/adr/`. See `docs/agents/domain.md`.
 
+## Vite+
+
+Vite+ (`vp`) is the unified toolchain. Built-ins run in the current package (`vp dev`, `vp build`, `vp test`, `vp pack`, `vp check`). Run workspace scripts from the root with `bun run` (for example `bun run build` runs the Vite Task graph recursively).
+
 ## Cloudflare
 
 Drive Cloudflare through the `cf` CLI. A project with a Wrangler configuration file (`wrangler.jsonc`, `wrangler.json`, `wrangler.toml`) uses `wrangler` instead.
@@ -24,11 +28,11 @@ This project uses **Ultracite**, a zero-config preset that enforces strict code 
 
 ## Quick Reference
 
-- **Format code**: `bunx ultracite fix`
-- **Check for issues**: `bunx ultracite check`
-- **Diagnose setup**: `bunx ultracite doctor`
+- **Check format and lint**: `vp check`
+- **Fix format and lint**: `vp check --fix`
+- **Run tests**: `vp test run`
 
-Oxlint + Oxfmt (the underlying engine) provides robust linting and formatting. Most issues are automatically fixable.
+Oxlint + Oxfmt run through Vite+ with the Ultracite preset configured in the root `vite.config.ts`. Type checking runs per package with `tsrs`; `bun run typecheck` covers all of them.
 
 ---
 

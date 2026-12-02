@@ -26,16 +26,16 @@ Vite serves the app under its mount prefix: open <http://localhost:5173/__badag/
 
 ## Scripts
 
-| Script      | What it does                                   |
-| ----------- | ---------------------------------------------- |
-| `dev`       | `vite dev` with the app mounted at `/__badag/` |
-| `build`     | `vite build` → static SPA in `dist/`           |
-| `preview`   | Serve the production build at `/__badag/`      |
-| `typecheck` | `tsrs --noEmit --fast`                         |
+| Script      | What it does                              |
+| ----------- | ----------------------------------------- |
+| `dev`       | `vp dev`, mounted at `/__badag/`          |
+| `build`     | `vp build` → static SPA in `dist/`        |
+| `preview`   | Serve the production build at `/__badag/` |
+| `typecheck` | `tsrs --noEmit --fast`                    |
 
 ## Build and mount
 
-`vite build` emits `dist/index.html` plus hashed assets under `dist/assets/`. Asset URLs use the `/__badag/` base, so the build expects to be served at that prefix.
+`vp build` emits `dist/index.html` plus hashed assets under `dist/assets/`. Asset URLs use the `/__badag/` base, so the build expects to be served at that prefix.
 
 `@badag/vite`'s build copies `dist/` into `packages/vite/dist/ui`, and its dev and preview middleware serves that directory at `/__badag`. The router reads `import.meta.env.BASE_URL` for its basepath, so the same build works under the UI route.
 
