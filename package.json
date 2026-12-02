@@ -10,7 +10,7 @@
     "scripts": {
         "build": "vp run --cache -r build",
         "test": "vp test run",
-        "typecheck": "vp run --cache -r typecheck",
+        "typecheck": "vp run --cache -r build && vp run --cache -r typecheck",
         "check": "vp check",
         "fix": "vp check --fix",
         "prepare": "vp config"
