@@ -1,14 +1,12 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, defineWorker } from "cf/config";
 
 import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 
-export default defineConfig({
-    worker: {
-        name: "playground",
-        compatibilityDate: "2026-11-27",
-        entrypoint,
-        env: {
-            WORLD: bindings.text("World"),
-        },
-    },
+export const worker = defineWorker({
+    entrypoint,
+    name: "playground",
+    compatibilityDate: "2026-11-27",
+    env: { WORLD: bindings.text("World") },
 });
+
+export default defineConfig({ worker });

@@ -16,8 +16,6 @@
         "allowImportingTsExtensions": true,
         "verbatimModuleSyntax": true,
         "noEmit": true,
-        "isolatedDeclarations": true,
-        "composite": true,
 
         /* Linting */
         "skipLibCheck": true,

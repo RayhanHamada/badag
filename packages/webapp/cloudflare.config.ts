@@ -1,6 +1,6 @@
 import { defineConfig, defineWorker } from "cf/config";
 
-import * as entrypoint from "./src/index" with { type: "cf-worker" };
+import * as entrypoint from "./src/server" with { type: "cf-worker" };
 
 const worker = defineWorker({
     name: "badag-web-app",
@@ -9,6 +9,4 @@ const worker = defineWorker({
     entrypoint,
 });
 
-export default defineConfig({
-    worker,
-});
+export default defineConfig({ worker });
