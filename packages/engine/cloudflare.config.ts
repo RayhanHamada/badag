@@ -3,7 +3,7 @@ import { defineConfig, defineWorker } from "cf/config";
 import * as entrypoint from "./src/server" with { type: "cf-worker" };
 
 const worker = defineWorker({
-    name: "badag-web-app",
+    name: "badag-engine",
     compatibilityDate: "2026-12-01",
     compatibilityFlags: ["nodejs_compat"],
     entrypoint,

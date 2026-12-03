@@ -1,6 +1,6 @@
 {
     "bundler": "vite",
-    "projectName": "webapp",
+    "projectName": "engine",
     "mode": "file-router",
     "typescript": true,
     "packageManager": "bun",

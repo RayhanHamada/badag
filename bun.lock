@@ -62,30 +62,8 @@
         "tsrs": "^7.1.0-beta.tsrs6",
       },
     },
-    "packages/sdk": {
-      "name": "@badag/sdk",
-      "version": "0.0.0",
-      "devDependencies": {
-        "@badag/core": "workspace:*",
-        "@badag/dialect-airflow": "workspace:*",
-        "bumpp": "^12.3.0",
-        "tsrs": "^7.1.0-beta.tsrs6",
-      },
-    },
-    "packages/vite": {
-      "name": "@badag/vite",
-      "version": "0.0.0",
-      "devDependencies": {
-        "bumpp": "^12.3.0",
-        "tsrs": "^7.1.0-beta.tsrs6",
-        "vite": "catalog:",
-      },
-      "peerDependencies": {
-        "vite": "^8.4.0",
-      },
-    },
-    "packages/webapp": {
-      "name": "@badag/webapp",
+    "packages/engine": {
+      "name": "@badag/engine",
       "dependencies": {
         "@tailwindcss/vite": "^4.3.5",
         "@tanstack/react-devtools": "0.10.15",
@@ -109,6 +87,28 @@
         "vite": "catalog:",
         "vite-plus": "catalog:",
         "wrangler": "^4.70.0",
+      },
+    },
+    "packages/sdk": {
+      "name": "@badag/sdk",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@badag/core": "workspace:*",
+        "@badag/dialect-airflow": "workspace:*",
+        "bumpp": "^12.3.0",
+        "tsrs": "^7.1.0-beta.tsrs6",
+      },
+    },
+    "packages/vite": {
+      "name": "@badag/vite",
+      "version": "0.0.0",
+      "devDependencies": {
+        "bumpp": "^12.3.0",
+        "tsrs": "^7.1.0-beta.tsrs6",
+        "vite": "catalog:",
+      },
+      "peerDependencies": {
+        "vite": "^8.4.0",
       },
     },
   },
@@ -160,13 +160,13 @@
 
     "@badag/dialect-airflow": ["@badag/dialect-airflow@workspace:packages/dialect-airflow"],
 
+    "@badag/engine": ["@badag/engine@workspace:packages/engine"],
+
     "@badag/sdk": ["@badag/sdk@workspace:packages/sdk"],
 
     "@badag/vite": ["@badag/vite@workspace:packages/vite"],
 
     "@badag/vite-playground": ["@badag/vite-playground@workspace:examples/vite-playground"],
-
-    "@badag/webapp": ["@badag/webapp@workspace:packages/webapp"],
 
     "@blazediff/core": ["@blazediff/core@1.10.0", "", {}, "sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ=="],
 
