@@ -1,6 +1,6 @@
 # @badag/local-dashboard
 
-The Badag web app: a static TanStack Router (React 19) single-page app built with Vite and Tailwind CSS. The package is private; [`@badag/vite`](../vite) copies the production build into its own `dist/ui` and serves it at `/__badag`.
+The Badag web app: a static TanStack Router (React 19) single-page app built with Vite and Tailwind CSS. The package is private.
 
 The overview and activity pages render static demo data from `src/features/dashboard/data.ts`.
 
@@ -35,9 +35,7 @@ Vite serves the app under its mount prefix: open <http://localhost:5173/__badag/
 
 ## Build and mount
 
-`vp build` emits `dist/index.html` plus hashed assets under `dist/assets/`. Asset URLs use the `/__badag/` base, so the build expects to be served at that prefix.
-
-`@badag/vite`'s build copies `dist/` into `packages/vite/dist/ui`, and its dev and preview middleware serves that directory at `/__badag`. The router reads `import.meta.env.BASE_URL` for its basepath, so the same build works under the UI route.
+`vp build` emits `dist/index.html` plus hashed assets under `dist/assets/`. Asset URLs are relative, so one build serves from any mount prefix. The router reads the document's `<base href>` when a host sets one, and otherwise mounts at `/`.
 
 ## Source layout
 
@@ -55,11 +53,11 @@ Vite serves the app under its mount prefix: open <http://localhost:5173/__badag/
 
 ## Package export
 
-The package is private and exports nothing. Its only consumer is the workspace build: [`@badag/vite`](../vite) copies the `dist/` output.
+The package is private and exports nothing. It builds a static SPA; nothing in the workspace consumes the build.
 
 ## Deploy
 
-The build is fully static. Serve `dist/` under `/__badag/` with an SPA fallback to `index.html` for client-side routes.
+The build is fully static. Serve `dist/` under any prefix, setting `<base href>` when it is not the root, with an SPA fallback to `index.html` for client-side routes.
 
 ## Repository
 

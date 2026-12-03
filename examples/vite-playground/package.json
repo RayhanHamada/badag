@@ -9,7 +9,6 @@
         "typecheck": "tsrs --noEmit --fast"
     },
     "devDependencies": {
-        "@badag/sdk": "workspace:*",
         "@badag/vite": "workspace:*",
         "tsrs": "^7.1.0-beta.tsrs6",
         "vite": "catalog:"

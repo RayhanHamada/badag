@@ -6,8 +6,8 @@ import { defineConfig } from "vite-plus";
 
 import { themeInitScript } from "./src/lib/theme.ts";
 
-// Relative assets let @badag/vite serve one dashboard build at any mount
-// prefix. The plugin injects <base href="<prefix>/"> at request time.
+// Relative assets let one build serve from any mount prefix; a host can set
+// <base href> in the document when it mounts under a subpath.
 const UI_BASE = "./";
 
 const config = defineConfig({

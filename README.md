@@ -140,8 +140,8 @@ The internal graph stack already models the next stages: a frozen `GraphSpec`, i
 | `@badag/core` | internal graph model, spec, builder, and checks |
 | `@badag/dialect-airflow` | internal Airflow presets and notation |
 | `@badag/db-schema` | internal persistence schema |
-| `@badag/vite` | published Vite plugin serving the dashboard and API |
-| `@badag/local-dashboard` | private dashboard app built into the plugin |
+| `@badag/vite` | published Vite plugin (plugin set currently empty) |
+| `@badag/local-dashboard` | private dashboard app |
 
 ## Status
 

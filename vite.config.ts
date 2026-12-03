@@ -17,7 +17,6 @@ const ignorePatterns = [
     "**/lib/highlighter.tsx",
     "**/routeTree.gen.ts",
     "**/skills-lock.json",
-    "**/.badag",
     "**/docs/**",
     ...(core.ignorePatterns ?? []),
 ];

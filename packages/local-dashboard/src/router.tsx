@@ -3,9 +3,8 @@ import { createRouter } from "@tanstack/react-router";
 import { queryClient } from "./integrations/tanstack-query/root-provider";
 import { routeTree } from "./routeTree.gen";
 
-// @badag/vite injects <base href="<prefix>/"> when serving this build, so the
-// router reads the mount prefix from the document. Standalone builds fall back
-// to Vite's base; relative bases serve from the root.
+// A host that mounts this build under a prefix sets <base href> in the
+// document; the router reads it and otherwise falls back to the root.
 const getBasePath = () => {
     if (typeof document !== "undefined") {
         const base = document.querySelector<HTMLBaseElement>("base[href]");
