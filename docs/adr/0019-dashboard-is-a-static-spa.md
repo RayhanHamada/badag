@@ -1,6 +1,6 @@
 # Dashboard is a static SPA served by the Vite plugin
 
-**Status**: accepted
+**Status**: Superseded. The dashboard package and the Vite plugin that served it were removed.
 
 The dashboard is built ahead of time as a static single-page app and copied into `@badag/vite`, which serves it at a configurable prefix (`/` by default) in dev and preview. The plugin starts no dashboard server and proxies no remote deployment.
 
