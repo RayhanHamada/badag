@@ -16,6 +16,8 @@
         "allowImportingTsExtensions": true,
         "verbatimModuleSyntax": true,
         "noEmit": true,
+        "isolatedDeclarations": true,
+        "composite": true,
 
         /* Linting */
         "skipLibCheck": true,
@@ -24,5 +26,11 @@
         "noUnusedParameters": true,
         "noFallthroughCasesInSwitch": true,
         "noUncheckedSideEffectImports": true
-    }
+    },
+    "exclude": [
+        "cloudflare.config.ts",
+        "node_modules",
+        "dist",
+        "vite.config.ts"
+    ]
 }
